@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五上綜合 單元一《化解危機總動員》20分鐘自學闖關樂園</title>
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --surface: #FFFFFF;
+      --primary: #F59E0B;
+      --primary-dark: #D97706;
+      --primary-soft: #FEF3C7;
+      --accent: #0D9488;
+      --accent-dark: #0F766E;
+      --accent-soft: #CCFBF1;
+      --danger: #E11D48;
+      --danger-soft: #FFE4E6;
+      --info: #0284C7;
+      --info-soft: #E0F2FE;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 60px;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+    /* Header HUD */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, #FEF3C7 0%, #CCFBF1 100%);
+      border-bottom: 3px solid #F59E0B;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      padding: 12px 18px;
+    }
+    .hud-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.3);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #0F172A;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      background: #fff;
+      border: 2px solid #FCD34D;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .pill.timer { border-color: #5EEAD4; color: #0F766E; }
+    .pill.score { border-color: #F59E0B; color: #B45309; }
+    .btn-icon {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+    .btn-icon:hover { background: #F8FAFC; transform: translateY(-1px); }
+
+    /* Main Container */
+    .container {
+      max-width: 1020px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+    }
+
+    /* Stage Map */
+    .stage-map {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+      border: 2px solid #FDE68A;
+    }
+    .map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .map-title { font-weight: 800; font-size: 0.98rem; color: #92400E; }
+    .pace-hint { font-size: 0.82rem; color: var(--muted); }
+    .stage-nodes {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .stage-nodes { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stage-btn {
+      position: relative;
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .stage-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .stage-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
+    }
+    .stage-btn.done {
+      background: #ECFDF5;
+      border-color: #10B981;
+    }
+    .stage-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .stage-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: block;
+    }
+    .stage-btn.active .stage-num { color: #B45309; }
+    .stage-btn.done .stage-num { color: #047857; }
+    .stage-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+      margin-top: 2px;
+    }
+    .stage-badge {
+      font-size: 0.75rem;
+      margin-top: 4px;
+      display: inline-block;
+    }
+
+    /* Card & Phase Panels */
+    .panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      border: 2px solid #F1F5F9;
+      animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stage-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed var(--border);
+      margin-bottom: 20px;
+    }
+    .stage-banner h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #0F172A;
+    }
+    .phase-tabs {
+      display: flex;
+      gap: 8px;
+      background: #F1F5F9;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .phase-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .phase-tab.active {
+      background: #fff;
+      color: #0F172A;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .phase-tab.locked {
+      opacity: 0.55;
+    }
+
+    /* Reading Cards */
+    .read-progress-bar {
+      background: #F1F5F9;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 10px 0 18px;
+    }
+    .read-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #10B981);
+      transition: width 0.35s ease;
+    }
+    .read-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .knowledge-card {
+      background: #FFFBEB;
+      border: 2px solid #FDE68A;
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+    }
+    .knowledge-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.15);
+    }
+    .knowledge-card.read {
+      background: #F0FDF4;
+      border-color: #86EFAC;
+    }
+    .kc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .kc-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: #B45309;
+    }
+    .knowledge-card.read .kc-tag {
+      background: #DCFCE7;
+      color: #15803D;
+    }
+    .kc-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #D97706;
+    }
+    .knowledge-card.read .kc-status { color: #16A34A; }
+    .kc-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      color: #0F172A;
+    }
+    .kc-body {
+      font-size: 0.94rem;
+      color: #334155;
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #CBD5E1;
+    }
+    .knowledge-card.open .kc-body {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+    .kc-prompt {
+      font-size: 0.88rem;
+      color: #64748B;
+      margin: 0;
+    }
+    .knowledge-card.open .kc-prompt { display: none; }
+    .kc-body ul { margin: 6px 0; padding-left: 20px; }
+    .kc-tip {
+      background: #fff;
+      border-left: 4px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #0F766E;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-primary:disabled {
+      background: #CBD5E1;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, #0D9488, #0284C7);
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      border: 2px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--primary); }
+
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Interactive Game Widgets */
+    .quiz-box {
+      background: #F8FAFC;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .q-badge {
+      background: var(--info-soft);
+      color: var(--info);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .q-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #0F172A;
+    }
+
+    /* Sorting Game */
+    .sort-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      min-height: 48px;
+      padding: 10px;
+      background: #fff;
+      border-radius: 12px;
+      border: 2px dashed #CBD5E1;
+    }
+    .chip {
+      background: #FEF3C7;
+      border: 2px solid #F59E0B;
+      color: #92400E;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      user-select: none;
+    }
+    .chip:hover { transform: scale(1.04); }
+    .chip.selected {
+      background: #0D9488;
+      border-color: #0F766E;
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+    }
+    .chip.correct { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .chip.wrong { background: #FFE4E6; border-color: #E11D48; color: #9F1239; }
+    .buckets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .bucket {
+      background: #fff;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 110px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .bucket:hover { border-color: var(--accent); }
+    .bucket h4 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: #0F172A;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bucket-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Matching / Pairing */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 600px) { .match-grid { grid-template-columns: 1fr; } }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-item {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .match-item:hover:not(:disabled) { border-color: var(--primary); }
+    .match-item.selected { background: #FEF3C7; border-color: #F59E0B; }
+    .match-item.matched { background: #DCFCE7; border-color: #16A34A; color: #166534; cursor: default; }
+
+    /* Ordering / Sequencing */
+    .seq-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .seq-slot {
+      flex: 1;
+      min-width: 150px;
+      background: #fff;
+      border: 2px dashed #94A3B8;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+    }
+    .seq-slot.filled { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Options (Single / Multi / Scenario) */
+    .opt-list { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      text-align: left;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #FFFBEB; }
+    .opt-btn.selected { border-color: var(--info); background: var(--info-soft); }
+    .opt-btn.correct { border-color: #16A34A; background: #DCFCE7; color: #166534; }
+    .opt-btn.wrong { border-color: #E11D48; background: #FFE4E6; color: #9F1239; }
+
+    /* Backpack Kit Builder */
+    .kit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .kit-item {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .kit-item:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .kit-item.picked { background: #FEF3C7; border-color: #F59E0B; box-shadow: 0 4px 10px rgba(245,158,11,0.18); }
+    .kit-item.correct { background: #DCFCE7; border-color: #16A34A; }
+    .kit-item.wrong { background: #FFE4E6; border-color: #E11D48; }
+    .kit-emoji { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+    .kit-name { font-size: 0.88rem; font-weight: 700; }
+
+    /* Feedback Banner */
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+    .feedback.show { display: block; animation: fadeIn 0.25s ease; }
+    .feedback.ok { background: #DCFCE7; color: #166534; border: 2px solid #86EFAC; }
+    .feedback.err { background: #FFE4E6; color: #9F1239; border: 2px solid #FDA4AF; }
+
+    /* Certificate */
+    .cert-card {
+      background: linear-gradient(135deg, #FFFBEB 0%, #ECFDF5 100%);
+      border: 4px double #F59E0B;
+      border-radius: 22px;
+      padding: 28px;
+      text-align: center;
+      margin-top: 18px;
+    }
+    .cert-title { font-size: 1.5rem; color: #B45309; margin: 6px 0; }
+    .name-input {
+      padding: 8px 14px;
+      border: 2px solid #F59E0B;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    @media print {
+      header, .stage-map, .no-print { display: none !important; }
+      body { background: #fff; }
+      .panel { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <header>
+    <div class="hud-inner">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div>
+          <h1>五上綜合 單元一《化解危機總動員》</h1>
+          <p>先讀課本重點，再來趣味闖關！建議學習時間：20 分鐘</p>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="pill timer">⏱️ 學習計時：<span id="timer-display">00:00</span> / 20:00</div>
+        <div class="pill score">⭐ 積分：<span id="score-display">0</span></div>
+        <button class="btn-icon" id="sound-toggle" onclick="toggleSound()">🔊 音效開</button>
+        <button class="btn-icon" onclick="resetAll()">🔄 重新開始</button>
+        <a href="./index.html" class="btn-icon" style="text-decoration:none;">🏠 回單元選單</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stage-map">
+      <div class="map-header">
+        <span class="map-title">🗺️ 危機化解冒險地圖（共 5 關，每關約 4 分鐘）</span>
+        <span class="pace-hint" id="pace-hint">💡 提示：每關須先點開全部「知識探索卡」才能解鎖闖關題喔！</span>
+      </div>
+      <div class="stage-nodes" id="stage-nodes"></div>
+    </section>
+
+    <section class="panel" id="main-panel"></section>
+  </main>
+
+  <script>
+    // ============== Audio & Confetti ==============
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'ok') {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === 'err') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.setValueAtTime(190, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.3);
+        } else {
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.12);
+        }
+      } catch (e) {}
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-toggle').textContent = soundOn ? '🔊 音效開' : '🔇 音效關';
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#F59E0B', '#10B981', '#0EA5E9', '#F43F5E', '#8B5CF6'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 6,
+        c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4,
+        vy: 2 + Math.random() * 4,
+        rot: Math.random() * 360
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 110) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // ============== Curriculum Content (Unit 1) ==============
+    const STAGES = [
+      {
+        id: 1,
+        shortTitle: '潛藏危機放大鏡',
+        title: '第一關：潛藏危機放大鏡',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動1・自然危機',
+            title: '🌊 大自然帶來的危機有哪些？',
+            body: `<ul>
+              <li><strong>海嘯與地震：</strong>海嘯會破壞陸地物品造成傷亡；地震可能讓時鐘掉落砸傷人，或造成牆壁震後滲水。</li>
+              <li><strong>颱風與土石流：</strong>颱風帶來大量雨水可能引發土石流沖毀房屋，也會造成淹水、路樹吹倒、強風砸傷行人、菜價飆漲與停電停課。</li>
+              <li><strong>其他自然危機：</strong>打雷可能導致人畜傷亡及電器損壞甚至火災；冬季降雨不足會面臨缺水危機；海岸退縮影響國土；外來種<strong>福壽螺</strong>會影響稻米和蔬菜收成。</li>
+            </ul><div class="kc-tip">💡 課本重點：自然危機不只看得到的大災害，連生態危害（福壽螺）和缺水都要注意！</div>`
+          },
+          {
+            tag: '活動1・人為危機',
+            title: '🏭 生活中潛藏的人為危機',
+            body: `<ul>
+              <li><strong>環境與健康：</strong>工廠排放廢氣影響健康、長期超抽地下水導致嘉南平原<strong>地層下陷</strong>（甚至影響高鐵行車安全）、蔬菜殘留化學農藥。</li>
+              <li><strong>數位與生活：</strong>過度使用網路造成<strong>網路成癮</strong>；手機收到免費訊息卻要求提供個人資料，是<strong>詐騙危機</strong>。</li>
+              <li><strong>校園與毒品：</strong>許多毒品會<strong>偽裝成糖果或咖啡包</strong>誘使學生嘗試；校園中可能發生<strong>霸凌事件</strong>讓同學不敢上學。</li>
+            </ul><div class="kc-tip">💡 課本資源：想了解詐騙與毒品防制，可關注「165 防騙宣導」與刑事警察局反詐資訊。</div>`
+          },
+          {
+            tag: '活動1・危機影響',
+            title: '⚡ 危機如何連鎖影響生活？',
+            body: `<ul>
+              <li><strong>颱風來襲：</strong>豪雨淹水、農業損失（菜價飆漲、學校午餐改根莖類蔬菜）、強風吹倒樹木招牌、引發交通事故、停電停課。</li>
+              <li><strong>詐騙與個資外洩：</strong>接到要求去銀行轉帳的詐騙電話會造成<strong>金錢損失</strong>；個資外洩則可能被違法使用，導致<strong>行蹤暴露、人身安全出問題</strong>。</li>
+            </ul><div class="kc-tip">💡 思考一下：一個危機往往會引發一連串的生活不便與安全風險！</div>`
+          },
+          {
+            tag: '活動1・提前察覺',
+            title: '🔍 用感官和公告提早發現危機',
+            body: `<ul>
+              <li><strong>感官觀察異常：</strong>登山聽到<strong>樹木斷裂聲</strong>、看到<strong>鳥群突然飛起</strong>、感到<strong>地面震動</strong> → 可能有土石流，要趕緊離開！</li>
+              <li><strong>留意環境線索：</strong>鄰居夏天突然穿長袖又悶悶不樂、同學借錢神情心虛，都可能是需要關心的警訊。</li>
+              <li><strong>注意公告與媒體：</strong>看路邊落石警告標誌、提款機旁防分期詐騙海報、電視登革熱防治宣導。</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'sort',
+            title: '挑戰 1：危機分類大作戰！（先點一個詞卡，再點選要放入的分類框）',
+            buckets: [
+              { id: 'nat', label: '🌪️ 自然危機' },
+              { id: 'hum', label: '⚠️ 人為危機' }
+            ],
+            items: [
+              { id: 'i1', text: '土石流與地震', ans: 'nat' },
+              { id: 'i2', text: '超抽地下水導致地層下陷', ans: 'hum' },
+              { id: 'i3', text: '外來種福壽螺害農作', ans: 'nat' },
+              { id: 'i4', text: '毒品偽裝成糖果咖啡包', ans: 'hum' },
+              { id: 'i5', text: '冬季水庫蓄水量不足缺水', ans: 'nat' },
+              { id: 'i6', text: '陌生免費連結騙取個資', ans: 'hum' },
+              { id: 'i7', text: '夏季午後強雷雨與落雷', ans: 'nat' },
+              { id: 'i8', text: '過度使用手機網路成癮', ans: 'hum' }
+            ],
+            explain: '自然危機來自大自然變化或生物災害（土石流、地震、缺水、打雷、福壽螺）；人為危機則是人類行為造成的（超抽地下水、偽裝毒品、詐騙、網路成癮）。'
+          },
+          {
+            type: 'match',
+            title: '挑戰 2：危機影響連連看！（點左邊再點右邊配對）',
+            pairs: [
+              { id: 'p1', left: '長期超抽地下水', right: '地層下陷，甚至影響高鐵行車安全' },
+              { id: 'p2', left: '個資外洩遭盜用', right: '金錢損失、行蹤暴露與人身安全風險' },
+              { id: 'p3', left: '颱風豪雨導致停電', right: '晚上摸黑走路容易跌倒受傷' },
+              { id: 'p4', left: '登山聽到樹斷與鳥群飛起', right: '可能是土石流前兆，須立刻離開' }
+            ],
+            explain: '太棒了！你已經能把各種危機與它們造成的後果或前兆正確對應起來！'
+          },
+          {
+            type: 'multi',
+            title: '挑戰 3：下列哪些屬於課本提醒的「潛藏人為危機」？（複選，選出 3 個）',
+            options: [
+              { text: '同學在學校遭到長期孤立與霸凌', ok: true },
+              { text: '海嘯與強烈地震', ok: false },
+              { text: '工廠排放廢氣與蔬菜殘留化學農藥', ok: true },
+              { text: '收到免費下載訊息卻要填寫身分證與電話', ok: true }
+            ],
+            explain: '校園霸凌、工廠廢氣/農藥殘留、個資詐騙都是人為造成的危機；海嘯與地震則屬於自然危機。'
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: '安全雷達三步驟',
+        title: '第二關：安全雷達小撇步（覺察→分析→判斷）',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動2・蒐集資訊',
+            title: '💻 善用資源查詢與分析危機',
+            body: `<ul>
+              <li><strong>查詢網路資訊：</strong>出海或出門前到<strong>中央氣象署網站</strong>查詢天氣預報與紫外線指數（過高要擦防晒乳）。</li>
+              <li><strong>諮詢專業人士：</strong>向消防人員請教火場逃生原則，或向師長警察求證。</li>
+              <li><strong>活用課堂所學：</strong>把健體課學到的「流行性結膜炎」預防方法或用電常識用在生活中！</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・三步驟',
+            title: '🧭 覺察 → 分析 → 判斷（用電＆來電）',
+            body: `<ul>
+              <li><strong>公共安全（用電）：</strong>覺察電線會絆倒人 → <em>分析：</em>不能搬桌子壓住電線，因為看新聞說電線被家具壓住會<strong>電線走火</strong>，且延長線不能插太多插頭 → <em>判斷：</em>回家檢查用電安全並妥善收納電線！</li>
+              <li><strong>陌生來電（+886）：</strong>覺察爸爸接到開頭是 <strong>+886</strong> 的電話 → <em>分析：</em>警察宣導過來電開頭有「＋」可能是境外詐騙電話 → <em>判斷：</em>立刻撥打 <strong>165 反詐騙諮詢專線</strong>求證並提醒家人！</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・戶外安全',
+            title: '🛝 校園與戶外活動危機處理',
+            body: `<ul>
+              <li><strong>滑梯人多推擠：</strong>覺察大家大喊「不要擠！」 → 分析可能有人摔下來受傷 → 判斷應立刻去<strong>報告老師</strong>協助維持秩序。</li>
+              <li><strong>木棧道螺絲脫落：</strong>覺察木條裂開且螺絲脫落 → 分析這是容易受傷的地點 → 判斷<strong>先將螺絲撿起來</strong>避免有人踩到，再去<strong>通知老師</strong>修繕。</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・交通安全',
+            title: '🚦 雨天、夜間與過馬路安全守則',
+            body: `<ul>
+              <li><strong>雨天放學：</strong>穿著<strong>鮮豔的衣服或雨具</strong>讓駕駛容易看見，並注意車聲與燈光。</li>
+              <li><strong>夜間外出：</strong>雖然暗巷較近，但安全最重要，應走<strong>有路燈的明亮道路</strong>，並提醒家人減速。</li>
+              <li><strong>車道旁與過馬路：</strong>駕駛有<strong>視野死角</strong>，走路盡量遠離車道；與行動不便同學過馬路可站在<strong>行人庇護島</strong>等待，若綠燈秒數不足應<strong>耐心等下一個綠燈</strong>！</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'sequence',
+            title: '挑戰 1：請排出課本「辨識危機」的正確思考三步驟！',
+            steps: [
+              '1️⃣ 覺察（用感官與觀察發現異常）',
+              '2️⃣ 分析（運用所學與資源了解危險原因）',
+              '3️⃣ 判斷（決定最安全的行動或求助方式）'
+            ],
+            explain: '正確順序就是「覺察 → 分析 → 判斷」！先發現異常，再分析後果，最後做出安全決定。'
+          },
+          {
+            type: 'single',
+            title: '挑戰 2（情境判斷）：教室地板有條電線可能會絆倒同學，小華想搬一張重桌子直接壓在電線上，你該如何勸阻？',
+            options: [
+              { text: '沒關係，壓住就不會絆倒人了，很安全', ok: false },
+              { text: '不可以！電線被家具壓住可能造成「電線走火」，應該改用安全方式收納電線', ok: true },
+              { text: '把更多電器都插在同一條延長線上比較方便', ok: false },
+              { text: '用剪刀把電線剪短一點就好', ok: false }
+            ],
+            explain: '答對了！電線被重物壓住容易破損或發熱引發電線走火，延長線也不能同時插太多高功率電器插頭。'
+          },
+          {
+            type: 'single',
+            title: '挑戰 3（情境判斷）：爸爸接到開頭顯示「+886」的不明電話要求匯款，應該撥打哪支專線求證？',
+            options: [
+              { text: '165 反詐騙諮詢專線', ok: true },
+              { text: '1953 反霸凌專線', ok: false },
+              { text: '117 報時台', ok: false },
+              { text: '直接去提款機照做確認', ok: false }
+            ],
+            explain: '來電開頭有「＋」號常是竄改號碼的境外詐騙來電，務必撥打 165 反詐騙專線求證！'
+          },
+          {
+            type: 'multi',
+            title: '挑戰 4：關於交通安全，下列哪些做法是正確的？（複選，選出 3 個）',
+            options: [
+              { text: '下雨天穿著鮮豔的雨衣或衣服，增加能見度', ok: true },
+              { text: '綠燈只剩 2 秒，趕快用衝的衝過馬路', ok: false },
+              { text: '夜間外出即使要多走一點路，也要選有路燈的明亮道路', ok: true },
+              { text: '來不及一次過馬路時，可先站在「行人庇護島」或等下一個綠燈', ok: true }
+            ],
+            explain: '搶快剩餘秒數非常危險！雨天穿亮色、夜間走明亮路段、善用行人庇護島才是保護自己的好方法。'
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: '避難包與救命資源',
+        title: '第三關：緊急避難包與救命資源大搜查',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動3・三階段',
+            title: '🔄 危機處理三階段',
+            body: `<ul>
+              <li><strong>1. 事前預防：</strong>平時不抱僥倖心態！勤洗手預防傳染病、查詢住家附近的<strong>防災公園</strong>、下載「消防防災e點通 APP」。</li>
+              <li><strong>2. 當下處理：</strong>地震來時立刻「<strong>趴下、掩護、穩住</strong>」；身體不舒服立刻告知師長。</li>
+              <li><strong>3. 事後檢視：</strong>危機解除後重新檢視過程，找出需要改進與持續追蹤的地方。</li>
+            </ul>`
+          },
+          {
+            tag: '活動3・避難包',
+            title: '🎒 緊急避難包必備物品清單',
+            body: `<ul>
+              <li><strong>維持生命：</strong>飲用水、乾糧（食物）、急救用品（受傷可治療）、毛毯（冬天保暖）。</li>
+              <li><strong>求救與照明：</strong>哨子（受困時讓救援人員循哨音找到你）、手電筒（黑暗中照明）、收音機（無法對外通訊時聽廣播）。</li>
+              <li><strong>工具與身分備用：</strong>瑞士刀、棉手套、備份鑰匙、零錢、筆記本和筆。</li>
+            </ul><div class="kc-tip">💡 課本提醒：還要依照個人與家庭狀況（如慢性病藥物、眼鏡）做調整喔！</div>`
+          },
+          {
+            tag: '活動3・身邊資源',
+            title: '🆘 認識身邊的救命裝備與專線',
+            body: `<ul>
+              <li><strong>校園與水域：</strong>反霸凌專線 <strong>1953</strong>；運動急救箱（運動傷害）；游泳池旁<strong>救生圈與浮板</strong>（溺水救援）；走廊<strong>緩降機</strong>（無安全路線可逃生時使用）。</li>
+              <li><strong>公共場所：</strong><strong>AED</strong>（心肺功能停止時的急救設備，有語音指示好上手）；<strong>滅火器</strong>（火災剛發生時使用）；<strong>電梯緊急對講按鈕</strong>（電梯突然停止時求救）；各縣市<strong>防災地圖</strong>。</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'kit',
+            title: '挑戰 1：緊急避難包大採購！請點選出「8 個」正確的必備物品（共有 14 個選項，小心干擾項！）',
+            targetCount: 8,
+            items: [
+              { id: 'k1', emoji: '💧', name: '飲用水與乾糧', ok: true },
+              { id: 'k2', emoji: '🎮', name: '電動遊戲主機', ok: false },
+              { id: 'k3', emoji: '🔦', name: '手電筒', ok: true },
+              { id: 'k4', emoji: '📣', name: '求救哨子', ok: true },
+              { id: 'k5', emoji: '📻', name: '收音機', ok: true },
+              { id: 'k6', emoji: '🩹', name: '急救用品', ok: true },
+              { id: 'k7', emoji: '🍦', name: '生鮮冰淇淋', ok: false },
+              { id: 'k8', emoji: '🧣', name: '保暖毛毯', ok: true },
+              { id: 'k9', emoji: '🧤', name: '棉手套與瑞士刀', ok: true },
+              { id: 'k10', emoji: '👠', name: '高跟鞋', ok: false },
+              { id: 'k11', emoji: '🔑', name: '備份鑰匙與零錢', ok: true },
+              { id: 'k12', emoji: '🏺', name: '玻璃花瓶', ok: false },
+              { id: 'k13', emoji: '🏋️', name: '重型啞鈴', ok: false },
+              { id: 'k14', emoji: '📚', name: '整套厚重漫畫', ok: false }
+            ],
+            explain: '避難包要輕便實用！必備水與乾糧、手電筒、哨子、收音機、急救用品、毛毯、棉手套/瑞士刀、備份鑰匙與零錢（還有筆記本和筆）。'
+          },
+          {
+            type: 'match',
+            title: '挑戰 2：救命資源配對王！',
+            pairs: [
+              { id: 'r1', left: '有人突然心肺功能停止昏倒', right: '使用 AED（依語音指示操作）' },
+              { id: 'r2', left: '在學校遭遇或目睹霸凌事件', right: '撥打 1953 反霸凌專線或報告師長' },
+              { id: 'r3', left: '受困在停止不動的電梯裡', right: '按下電梯面板「緊急對講按鈕」' },
+              { id: 'r4', left: '高樓火災且沒有安全樓梯可逃', right: '在師長指導下使用走廊「緩降機」' }
+            ],
+            explain: '完全正確！認識身邊每一項防災設備的用途，緊急時刻才不會手忙腳亂。'
+          },
+          {
+            type: 'sequence',
+            title: '挑戰 3：請排出地震發生時的標準保命三步驟口訣！',
+            steps: [
+              '1️⃣ 趴下（Drop）',
+              '2️⃣ 掩護（Cover，保護頭頸部）',
+              '3️⃣ 穩住（Hold on，抓緊桌腳）'
+            ],
+            explain: '沒錯！地震當下不要慌張往外衝，立刻「趴下、掩護、穩住」才能降低被掉落物砸傷的風險。'
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: '五大實戰情境演練',
+        title: '第四關：危機應變實戰劇場',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '事例1・反毒',
+            title: '🍬 陌生或可疑的食物怎麼拒絕？',
+            body: `<ul>
+              <li>許多新興毒品會偽裝成<strong>軟糖、糖果或咖啡包</strong>入侵校園。</li>
+              <li>如果有人神情緊張拿來路不明的食物給你吃：可以用幽默的方式拒絕（例如說自己膽小不敢嘗試）、<strong>立刻遠離現場</strong>、趕快<strong>報告老師</strong>並提醒同學注意！</li>
+            </ul>`
+          },
+          {
+            tag: '事例2・踩踏',
+            title: '👥 節日出遊如何避免人潮踩踏？',
+            body: `<ul>
+              <li>大量人群在同一區域移動是容易被忽略的危機。</li>
+              <li>出發前可先<strong>上網查詢景點人流訊息</strong>；現場若發現人越聚越多，<strong>最好趕快離開</strong>人潮聚集處！</li>
+              <li>平時也要留意公共場所的 <strong>AED</strong> 與逃生出口位置。</li>
+            </ul>`
+          },
+          {
+            tag: '事例3・反霸凌',
+            title: '🤝 面對校園霸凌，不當冷漠旁觀者',
+            body: `<ul>
+              <li>霸凌現場除了霸凌者與被霸凌者，還有<strong>旁觀者與保護者</strong>。</li>
+              <li>看到同學被霸凌時，勇敢挺身而出或立刻<strong>安慰被霸凌的人</strong>並告知師長；若朋友在霸凌別人也要勸阻。</li>
+              <li>自己遇到嘲笑或霸凌時，堅定說：「<strong>我不喜歡這樣，請你停止。</strong>」並告訴大人（若大人沒立即反應，可多說幾次或打 <strong>1953</strong>）。</li>
+            </ul>`
+          },
+          {
+            tag: '事例4&5・交通停水',
+            title: '🚌 乘車安全、騎車與停水應變',
+            body: `<ul>
+              <li><strong>騎自行車：</strong>無專用道時靠路邊騎，注意路邊暫停車輛（防突然開車門）與路口<strong>右轉車輛</strong>。</li>
+              <li><strong>搭遊覽車：</strong>全程繫妥安全帶、不離開座位；若發生翻覆等事故，立刻「<strong>雙手抱頭、身體蜷曲趴在膝蓋上</strong>」降低衝擊力，並依師長指示行動。</li>
+              <li><strong>分區停水與上學路線：</strong>注意停水公告提前儲水、用擦澡取代淋浴省水；過馬路「停、看、聽」，避開大貨車死角與狹窄巷口！</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'single',
+            title: '挑戰 1（反毒情境）：同學神情緊張地遞給你一包包裝炫麗、卻沒有標示的「跳跳糖」，說吃了會很開心，你應該怎麼做？',
+            options: [
+              { text: '不好意思拒絕，先吃一顆看看味道', ok: false },
+              { text: '幽默或堅定拒絕、立刻遠離現場，並趕快報告老師與提醒同學', ok: true },
+              { text: '收下來放進書包，回家再偷偷吃', ok: false },
+              { text: '只拿給別的同學吃，自己不吃就好', ok: false }
+            ],
+            explain: '非常棒！面對偽裝成糖果或咖啡包的毒品，絕對不能好奇嘗試，要拒絕、遠離並報告老師！'
+          },
+          {
+            type: 'single',
+            title: '挑戰 2（搭車情境）：校外教學搭遊覽車時不幸即將發生碰撞或翻覆事故，保護自己的正確姿勢是什麼？',
+            options: [
+              { text: '立刻解開安全帶站起來找門逃跑', ok: false },
+              { text: '雙手抱頭、身體蜷曲趴在膝蓋上，降低衝擊力', ok: true },
+              { text: '把頭伸出窗外呼救', ok: false },
+              { text: '雙手抓緊前面同學的肩膀', ok: false }
+            ],
+            explain: '答對了！繫好安全帶並在事故發生時「雙手抱頭、身體蜷曲趴在膝蓋上」能有效保護頭頸部。'
+          },
+          {
+            type: 'single',
+            title: '挑戰 3（反霸凌情境）：如果跟大人反映被霸凌，但大人當下沒有立即做出反應，課本建議怎麼做？',
+            options: [
+              { text: '忍氣吞聲算了，不要再麻煩別人', ok: false },
+              { text: '多說幾次讓大人感受到迫切需要幫助，或撥打 1953 反霸凌專線求助', ok: true },
+              { text: '找更多人一起去報復對方', ok: false },
+              { text: '以後都不要去上學', ok: false }
+            ],
+            explain: '不能放棄求助！多說幾次讓師長了解嚴重性，或撥打 1953 專線都是保護自己的好方法。'
+          },
+          {
+            type: 'sort',
+            title: '挑戰 4：安全上學與省水大考驗！（將行為分到「安全好習慣」或「危險NG行為」）',
+            buckets: [
+              { id: 'good', label: '✅ 安全／省水好習慣' },
+              { id: 'bad', label: '❌ 危險 NG 行為' }
+            ],
+            items: [
+              { id: 's1', text: '走騎樓、確認左右來車再過馬路', ans: 'good' },
+              { id: 's2', text: '貪圖方便不走斑馬線直接穿越車道', ans: 'bad' },
+              { id: 's3', text: '停水期間改用擦澡取代淋浴省水', ans: 'good' },
+              { id: 's4', text: '站在離大貨車很近的馬路邊等紅燈', ans: 'bad' },
+              { id: 's5', text: '人潮過於擁擠時立刻離開現場', ans: 'good' },
+              { id: 's6', text: '過馬路時低頭一直看手機', ans: 'bad' }
+            ],
+            explain: '全部判斷正確！安全守則「停、看、聽」加上隨時警覺環境，能讓每天上下學都平安！'
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: '總複習 Boss 挑戰',
+        title: '第五關：危機化解總動員 Boss 戰＆學習證書',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '單元總整理',
+            title: '🗺️ 化危機為轉機的完整行動流程圖',
+            body: `<ul>
+              <li><strong>Step 1 發現可能的危機：</strong>思考危機在哪裡、何時發生、可能造成的影響。</li>
+              <li><strong>Step 2 了解與分析資訊：</strong>透過各種感官發現，並運用資源（氣象署、165、課堂知識、師長）分析判斷是否為危機。</li>
+              <li><strong>Step 3 採取行動：</strong>若不會造成立即危險也要持續追蹤保持安全；若是危機則做好「<strong>事前預防 → 當下處理 → 事後檢視</strong>」，並善用求助專線與防災裝備！</li>
+            </ul><div class="kc-tip">🎉 讀完總整理後，來完成最後的 Boss 綜合搶答，領取你的《危機化解小英雄》證書吧！</div>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'single',
+            title: 'Boss 題 1：關於「防災與危機處理」的態度，下列哪一項最正確？',
+            options: [
+              { text: '危機不會降臨到自己身上，不用特別準備', ok: false },
+              { text: '平時做好事前預防，當下冷靜應變，事後還要檢視與持續追蹤', ok: true },
+              { text: '危機解除後就可以完全忘記，不需要檢視', ok: false },
+              { text: '只要大人處理就好，小學生不需要認識急救或防災資源', ok: false }
+            ],
+            explain: '不能抱有僥倖心態！事前預防、當下處理、事後檢視缺一不可。'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 2：在公園看到有人突然倒下、心肺功能停止，附近有寫著 AED 的設備，下列敘述何者正確？',
+            options: [
+              { text: '只有醫生能碰，一般人完全不能打開', ok: false },
+              { text: 'AED 本身有語音指示、操作容易，可依語音協助急救並同時打 119', ok: true },
+              { text: 'AED 是用來滅火的器材', ok: false },
+              { text: 'AED 是用來測量紫外線指數的', ok: false }
+            ],
+            explain: 'AED 內建語音指示，能協助在黃金時間搶救生命！'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 3：課本中提到嘉南平原地層下陷甚至影響高鐵安全，主要是什麼原因造成的？',
+            options: [
+              { text: '外來種福壽螺太多', ok: false },
+              { text: '長期超抽地下水', ok: true },
+              { text: '路燈太少', ok: false },
+              { text: '網路成癮', ok: false }
+            ],
+            explain: '長期超抽地下水會導致地層下陷，影響建築與高鐵行車安全。'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 4：遇到同學被嘲笑或霸凌，以下哪個做法能成為「保護者」？',
+            options: [
+              { text: '跟著一起笑才不會被排擠', ok: false },
+              { text: '假裝沒看到趕快走開', ok: false },
+              { text: '挺身而出制止或安慰被霸凌的同學，並陪同向師長求助', ok: true },
+              { text: '把影片拍下來上傳網路', ok: false }
+            ],
+            explain: '不做冷漠的旁觀者，給受害同學支持並尋求師長協助，就是最棒的保護者！'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 5：分區停水前與停水期間，下列哪個做法最符合「預防與應變」？',
+            options: [
+              { text: '等停水了再去買礦泉水搶購', ok: false },
+              { text: '注意停水公告提前儲存 2 天以上用水，並用擦澡取代淋浴節約用水', ok: true },
+              { text: '停水期間每天還是泡澡比較舒服', ok: false },
+              { text: '完全不用看社區布告欄的公告', ok: false }
+            ],
+            explain: '提前看公告儲水、生活中節約用水，就能順利度過分區停水！'
+          }
+        ]
+      }
+    ];
+
+    // ============== State Management ==============
+    const STORAGE_KEY = '综合5上_單元一_quest_v1';
+    let state = {
+      currentStage: 1,
+      phase: 'read', // 'read' | 'quiz'
+      score: 0,
+      seconds: 0,
+      studentName: '',
+      readCards: {}, // { "1-0": true, ... }
+      solvedChallenges: {}, // { "1-0": true, ... }
+      completedStages: {}, // { 1: true, ... }
+      // temp quiz states
+      selectedChip: null,
+      sortBuckets: {},
+      matchSelLeft: null,
+      matchedPairs: {},
+      seqOrder: [],
+      kitPicked: [],
+      multiPicked: {},
+      singlePicked: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function resetAll() {
+      if (!confirm('確定要清除所有闖關紀錄並重新開始嗎？')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    // ============== Timer ==============
+    setInterval(() => {
+      state.seconds++;
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const s = String(state.seconds % 60).padStart(2, '0');
+      const el = document.getElementById('timer-display');
+      if (el) el.textContent = `${m}:${s}`;
+      if (state.seconds % 10 === 0) saveState();
+    }, 1000);
+
+    // ============== Render Stage Map ==============
+    function isStageUnlocked(stageId) {
+      if (stageId === 1) return true;
+      return !!state.completedStages[stageId - 1];
+    }
+
+    function renderMap() {
+      const container = document.getElementById('stage-nodes');
+      container.innerHTML = '';
+      STAGES.forEach(st => {
+        const unlocked = isStageUnlocked(st.id);
+        const done = !!state.completedStages[st.id];
+        const active = state.currentStage === st.id;
+        const btn = document.createElement('button');
+        btn.className = `stage-btn ${active ? 'active' : ''} ${done ? 'done' : ''}`;
+        btn.disabled = !unlocked;
+        btn.onclick = () => {
+          state.currentStage = st.id;
+          state.phase = 'read';
+          saveState();
+          renderAll();
+        };
+        btn.innerHTML = `
+          <span class="stage-num">第 ${st.id} 關・${st.est}</span>
+          <span class="stage-name">${st.shortTitle}</span>
+          <span class="stage-badge">${done ? '✅ 已通關' : (unlocked ? '🔥 進行中' : '🔒 未解鎖')}</span>
+        `;
+        container.appendChild(btn);
+      });
+      document.getElementById('score-display').textContent = state.score;
+    }
+
+    // ============== Render Main Panel ==============
+    function getReadCount(stage) {
+      let c = 0;
+      stage.cards.forEach((_, idx) => {
+        if (state.readCards[`${stage.id}-${idx}`]) c++;
+      });
+      return c;
+    }
+
+    function allCardsRead(stage) {
+      return getReadCount(stage) === stage.cards.length;
+    }
+
+    function allChallengesSolved(stage) {
+      return stage.challenges.every((_, idx) => !!state.solvedChallenges[`${stage.id}-${idx}`]);
+    }
+
+    function renderAll() {
+      renderMap();
+      const stage = STAGES.find(s => s.id === state.currentStage);
+      const panel = document.getElementById('main-panel');
+      const canQuiz = allCardsRead(stage);
+
+      if (state.phase === 'quiz' && !canQuiz) state.phase = 'read';
+
+      let html = `
+        <div class="stage-banner">
+          <div>
+            <h2>${stage.title}</h2>
+          </div>
+          <div class="phase-tabs">
+            <button class="phase-tab ${state.phase === 'read' ? 'active' : ''}" onclick="switchPhase('read')">
+              📖 先讀一讀 (${getReadCount(stage)}/${stage.cards.length})
+            </button>
+            <button class="phase-tab ${state.phase === 'quiz' ? 'active' : ''} ${!canQuiz ? 'locked' : ''}" onclick="switchPhase('quiz')">
+              🎮 再來闖關 ${canQuiz ? '' : '🔒'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (state.phase === 'read') {
+        const pct = Math.round((getReadCount(stage) / stage.cards.length) * 100);
+        html += `
+          <p style="margin:0;color:#475569;">👇 請點擊下方每一張<strong>知識探索卡</strong>展開閱讀課文重點，全部讀完即可解鎖本關挑戰！</p>
+          <div class="read-progress-bar"><div class="read-progress-fill" style="width:${pct}%"></div></div>
+          <div class="read-grid">
+            ${stage.cards.map((card, idx) => {
+              const key = `${stage.id}-${idx}`;
+              const isRead = !!state.readCards[key];
+              return `
+                <div class="knowledge-card ${isRead ? 'read open' : ''}" onclick="openCard(${stage.id}, ${idx}, this)">
+                  <div class="kc-head">
+                    <span class="kc-tag">${card.tag}</span>
+                    <span class="kc-status">${isRead ? '✅ 已閱讀' : '👆 點擊展開'}</span>
+                  </div>
+                  <h3 class="kc-title">${card.title}</h3>
+                  <p class="kc-prompt">點開卡片學習課本內容...</p>
+                  <div class="kc-body">${card.body}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="action-bar">
+            <span style="font-size:0.9rem;color:var(--muted);">已閱讀 ${getReadCount(stage)} / ${stage.cards.length} 張卡片</span>
+            <button class="btn btn-primary" ${canQuiz ? '' : 'disabled'} onclick="switchPhase('quiz')">
+              ${canQuiz ? '🚀 我讀完了！開始闖關' : '🔒 請先讀完所有探索卡'}
+            </button>
+          </div>
+        `;
+      } else {
+        html += renderChallenges(stage);
+      }
+
+      panel.innerHTML = html;
+    }
+
+    function switchPhase(p) {
+      const stage = STAGES.find(s => s.id === state.currentStage);
+      if (p === 'quiz' && !allCardsRead(stage)) {
+        alert('請先點開並閱讀完這一關所有的知識探索卡，才能開始闖關喔！');
+        return;
+      }
+      state.phase = p;
+      saveState();
+      renderAll();
+    }
+
+    function openCard(stageId, idx, el) {
+      const key = `${stageId}-${idx}`;
+      if (!state.readCards[key]) {
+        state.readCards[key] = true;
+        state.score += 10;
+        playTone('click');
+        saveState();
+        renderAll();
+      } else {
+        el.classList.toggle('open');
+      }
+    }
+
+    // ============== Render Challenges ==============
+    function renderChallenges(stage) {
+      let html = '';
+      stage.challenges.forEach((ch, idx) => {
+        const cKey = `${stage.id}-${idx}`;
+        const solved = !!state.solvedChallenges[cKey];
+        html += `<div class="quiz-box" id="qbox-${cKey}">
+          <div class="quiz-header">
+            <span class="q-badge">${getBadgeText(ch.type)}</span>
+            <span style="font-weight:800;font-size:0.86rem;color:${solved ? '#16A34A' : '#64748B'}">
+              ${solved ? '✅ 已過關 (+30分)' : '⏳ 待挑戰'}
+            </span>
+          </div>
+          <h3 class="q-title">${ch.title}</h3>
+        `;
+
+        if (ch.type === 'sort') html += renderSort(cKey, ch, solved);
+        else if (ch.type === 'match') html += renderMatch(cKey, ch, solved);
+        else if (ch.type === 'sequence') html += renderSequence(cKey, ch, solved);
+        else if (ch.type === 'kit') html += renderKit(cKey, ch, solved);
+        else if (ch.type === 'multi') html += renderMulti(cKey, ch, solved);
+        else if (ch.type === 'single') html += renderSingle(cKey, ch, solved);
+
+        html += `<div class="feedback ${solved ? 'show ok' : ''}" id="fb-${cKey}">
+          ${solved ? '🎉 太棒了！' + ch.explain : ''}
+        </div></div>`;
+      });
+
+      const allDone = allChallengesSolved(stage);
+      if (allDone && !state.completedStages[stage.id]) {
+        state.completedStages[stage.id] = true;
+        saveState();
+        setTimeout(() => { launchConfetti(); renderMap(); }, 150);
+      }
+
+      if (stage.id < STAGES.length) {
+        html += `
+          <div class="action-bar">
+            <button class="btn btn-outline" onclick="switchPhase('read')">⬅️ 回去複習課文</button>
+            <button class="btn btn-primary" ${allDone ? '' : 'disabled'} onclick="goNextStage()">
+              ${allDone ? `🎉 通關成功！前往第 ${stage.id + 1} 關 ➡️` : '請完成本關所有挑戰即可前往下一關'}
+            </button>
+          </div>
+        `;
+      } else if (allDone) {
+        html += renderCertificate();
+      } else {
+        html += `
+          <div class="action-bar">
+            <button class="btn btn-outline" onclick="switchPhase('read')">⬅️ 回去複習總整理</button>
+            <span style="font-weight:700;color:#B45309;">完成全部 5 題 Boss 戰即可領取學習證書！</span>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function getBadgeText(t) {
+      return {
+        sort: '🗂️ 分類拖放遊戲',
+        match: '🔗 連連看配對',
+        sequence: '🔢 步驟排序拼圖',
+        kit: '🎒 裝備挑選任務',
+        multi: '☑️ 多選偵探題',
+        single: '💡 情境抉擇題'
+      }[t] || '挑戰題';
+    }
+
+    function markSolved(cKey, explain) {
+      if (!state.solvedChallenges[cKey]) {
+        state.solvedChallenges[cKey] = true;
+        state.score += 30;
+        playTone('ok');
+        saveState();
+        renderAll();
+      }
+    }
+
+    function showErr(cKey, msg) {
+      playTone('err');
+      const fb = document.getElementById(`fb-${cKey}`);
+      if (fb) {
+        fb.className = 'feedback show err';
+        fb.innerHTML = '❌ ' + msg;
+      }
+    }
+
+    // --- 1. Sort ---
+    function renderSort(cKey, ch, solved) {
+      const placed = state.sortBuckets[cKey] || {};
+      const unplaced = ch.items.filter(it => !placed[it.id]);
+      let html = `<div class="sort-pool">
+        ${unplaced.length === 0 ? '<span style="color:#64748B;font-size:0.88rem;">所有詞卡都已放入分類框囉！請按下方檢查答案。</span>' :
+          unplaced.map(it => `<span class="chip ${state.selectedChip === it.id ? 'selected' : ''}" onclick="selectChip('${cKey}','${it.id}')">${it.text}</span>`).join('')}
+      </div>
+      <div class="buckets">
+        ${ch.buckets.map(b => {
+          const bItems = ch.items.filter(it => placed[it.id] === b.id);
+          return `<div class="bucket" onclick="dropToBucket('${cKey}','${b.id}')">
+            <h4>${b.label} <small style="color:#64748B;font-weight:500;">(點此放入)</small></h4>
+            <div class="bucket-items">
+              ${bItems.map(it => `<span class="chip ${solved ? 'correct' : ''}" onclick="event.stopPropagation();removeFromBucket('${cKey}','${it.id}',${solved})">${it.text} ✕</span>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+      if (!solved) {
+        html += `<div style="margin-top:12px;"><button class="btn btn-accent" onclick="checkSort('${cKey}')">✅ 檢查分類結果</button></div>`;
+      }
+      return html;
+    }
+    function selectChip(cKey, itemId) {
+      state.selectedChip = (state.selectedChip === itemId) ? null : itemId;
+      playTone('click');
+      renderAll();
+    }
+    function dropToBucket(cKey, bucketId) {
+      if (!state.selectedChip) return;
+      if (!state.sortBuckets[cKey]) state.sortBuckets[cKey] = {};
+      state.sortBuckets[cKey][state.selectedChip] = bucketId;
+      state.selectedChip = null;
+      playTone('click');
+      saveState();
+      renderAll();
+    }
+    function removeFromBucket(cKey, itemId, solved) {
+      if (solved) return;
+      if (state.sortBuckets[cKey]) delete state.sortBuckets[cKey][itemId];
+      saveState();
+      renderAll();
+    }
+    function checkSort(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number);
+      const ch = STAGES.find(s => s.id === sid).challenges[qid];
+      const placed = state.sortBuckets[cKey] || {};
+      if (Object.keys(placed).length < ch.items.length) {
+        showErr(cKey, '還有詞卡還沒放進分類框裡喔！');
+        return;
+      }
+      const wrong = ch.items.filter(it => placed[it.id] !== it.ans);
+      if (wrong.length === 0) {
+        markSolved(cKey, ch.explain);
+      } else {
+        wrong.forEach(w => delete state.sortBuckets[cKey][w.id]);
+        saveState();
+        renderAll();
+        showErr(cKey, `有 ${wrong.length} 個詞卡放錯位置囉，已幫你退回上方，再試一次！`);
+      }
+    }
+
+    // --- 2. Match ---
+    function renderMatch(cKey, ch, solved) {
+      const matched = state.matchedPairs[cKey] || {};
+      // deterministic shuffle for right column
+      const rightItems = [...ch.pairs].sort((a, b) => a.right.localeCompare(b.right, 'zh-Hant'));
+      return `<div class="match-grid">
+        <div class="match-col">
+          ${ch.pairs.map(p => {
+            const isM = solved || !!matched[p.id];
+            const isSel = state.matchSelLeft === `${cKey}:${p.id}`;
+            return `<button class="match-item ${isM ? 'matched' : ''} ${isSel ? 'selected' : ''}" ${isM ? 'disabled' : ''} onclick="pickLeft('${cKey}','${p.id}')">${p.left}</button>`;
+          }).join('')}
+        </div>
+        <div class="match-col">
+          ${rightItems.map(p => {
+            const isM = solved || !!matched[p.id];
+            return `<button class="match-item ${isM ? 'matched' : ''}" ${isM ? 'disabled' : ''} onclick="pickRight('${cKey}','${p.id}')">${p.right}</button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+    function pickLeft(cKey, pid) {
+      state.matchSelLeft = `${cKey}:${pid}`;
+      playTone('click');
+      renderAll();
+    }
+    function pickRight(cKey, pid) {
+      if (!state.matchSelLeft || !state.matchSelLeft.startsWith(cKey + ':')) {
+        showErr(cKey, '請先點選左邊的項目，再點右邊來配對！');
+        return;
+      }
+      const leftId = state.matchSelLeft.split(':')[1];
+      if (leftId === pid) {
+        if (!state.matchedPairs[cKey]) state.matchedPairs[cKey] = {};
+        state.matchedPairs[cKey][pid] = true;
+        state.matchSelLeft = null;
+        playTone('ok');
+        const [sid, qid] = cKey.split('-').map(Number);
+        const ch = STAGES.find(s => s.id === sid).challenges[qid];
+        if (Object.keys(state.matchedPairs[cKey]).length === ch.pairs.length) {
+          markSolved(cKey, ch.explain);
+        } else {
+          saveState(); renderAll();
+        }
+      } else {
+        state.matchSelLeft = null;
+        showErr(cKey, '這兩個配對不太對喔，再想一下課本內容！');
+      }
+    }
+
+    // --- 3. Sequence ---
+    function renderSequence(cKey, ch, solved) {
+      const cur = solved ? ch.steps : (state.seqOrder[cKey] || []);
+      const shuffled = [...ch.steps].sort((a, b) => a.length - b.length);
+      let html = `<div class="seq-slots">
+        ${ch.steps.map((_, i) => {
+          const val = cur[i];
+          return `<div class="seq-slot ${val ? 'filled' : ''}" onclick="removeSeq('${cKey}',${i},${solved})">
+            <small style="color:#64748B;">第 ${i+1} 步</small>
+            <strong>${val || '（點下方卡片填入）'}</strong>
+          </div>`;
+        }).join('')}
+      </div>`;
+      if (!solved) {
+        html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          ${shuffled.filter(s => !cur.includes(s)).map(s => `<span class="chip" onclick="addSeq('${cKey}','${s.replace(/'/g,"\\'")}')">${s}</span>`).join('')}
+        </div>
+        <button class="btn btn-accent" onclick="checkSeq('${cKey}')">✅ 檢查順序</button>`;
+      }
+      return html;
+    }
+    function addSeq(cKey, txt) {
+      if (!state.seqOrder[cKey]) state.seqOrder[cKey] = [];
+      state.seqOrder[cKey].push(txt);
+      playTone('click');
+      saveState(); renderAll();
+    }
+    function removeSeq(cKey, idx, solved) {
+      if (solved || !state.seqOrder[cKey]) return;
+      state.seqOrder[cKey].splice(idx, 1);
+      saveState(); renderAll();
+    }
+    function checkSeq(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number);
+      const ch = STAGES.find(s => s.id === sid).challenges[qid];
+      const cur = state.seqOrder[cKey] || [];
+      if (cur.length < ch.steps.length) { showErr(cKey, '請先把所有步驟都排進去！'); return; }
+      const ok = ch.steps.every((s, i) => cur[i] === s);
+      if (ok) markSolved(cKey, ch.explain);
+      else {
+        state.seqOrder[cKey] = [];
+        saveState(); renderAll();
+        showErr(cKey, '順序不太對喔，已重設，請再排一次！');
+      }
+    }
+
+    // --- 4. Kit Builder ---
+    function renderKit(cKey, ch, solved) {
+      const picked = solved ? ch.items.filter(i => i.ok).map(i => i.id) : (state.kitPicked[cKey] || []);
+      let html = `<p style="margin:0 0 10px;font-size:0.9rem;color:#475569;">目前已挑選：<strong>${picked.length}</strong> / ${ch.targetCount} 件</p>
+      <div class="kit-grid">
+        ${ch.items.map(it => {
+          const isP = picked.includes(it.id);
+          return `<div class="kit-item ${isP ? (solved ? 'correct' : 'picked') : ''}" onclick="toggleKit('${cKey}','${it.id}',${solved})">
+            <span class="kit-emoji">${it.emoji}</span>
+            <span class="kit-name">${it.name}</span>
+          </div>`;
+        }).join('')}
+      </div>`;
+      if (!solved) {
+        html += `<div style="margin-top:12px;"><button class="btn btn-accent" onclick="checkKit('${cKey}')">🎒 檢查避難包</button></div>`;
+      }
+      return html;
+    }
+    function toggleKit(cKey, id, solved) {
+      if (solved) return;
+      if (!state.kitPicked[cKey]) state.kitPicked[cKey] = [];
+      const arr = state.kitPicked[cKey];
+      const i = arr.indexOf(id);
+      if (i >= 0) arr.splice(i, 1); else arr.push(id);
+      playTone('click');
+      saveState(); renderAll();
+    }
+    function checkKit(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number);
+      const ch = STAGES.find(s => s.id === sid).challenges[qid];
+      const picked = state.kitPicked[cKey] || [];
+      if (picked.length !== ch.targetCount) {
+        showErr(cKey, `請剛好選出 ${ch.targetCount} 件必備物品喔！（你選了 ${picked.length} 件）`);
+        return;
+      }
+      const allOk = picked.every(id => ch.items.find(i => i.id === id)?.ok);
+      if (allOk) markSolved(cKey, ch.explain);
+      else showErr(cKey, '裡面混入了緊急避難不需要或不適合的物品喔！再檢查一下～');
+    }
+
+    // --- 5. Multi Choice ---
+    function renderMulti(cKey, ch, solved) {
+      const picked = solved ? ch.options.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : (state.multiPicked[cKey] || []);
+      let html = `<div class="opt-list">
+        ${ch.options.map((o, i) => {
+          const isP = picked.includes(i);
+          return `<button class="opt-btn ${isP ? (solved ? 'correct' : 'selected') : ''}" ${solved ? 'disabled' : ''} onclick="toggleMulti('${cKey}',${i})">
+            <span>${isP ? '☑️' : '⬜'}</span> <span>${o.text}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+      if (!solved) {
+        html += `<div style="margin-top:12px;"><button class="btn btn-accent" onclick="checkMulti('${cKey}')">✅ 送出複選答案</button></div>`;
+      }
+      return html;
+    }
+    function toggleMulti(cKey, i) {
+      if (!state.multiPicked[cKey]) state.multiPicked[cKey] = [];
+      const arr = state.multiPicked[cKey];
+      const idx = arr.indexOf(i);
+      if (idx >= 0) arr.splice(idx, 1); else arr.push(i);
+      playTone('click');
+      saveState(); renderAll();
+    }
+    function checkMulti(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number);
+      const ch = STAGES.find(s => s.id === sid).challenges[qid];
+      const picked = state.multiPicked[cKey] || [];
+      const correctIdx = ch.options.map((o, i) => o.ok ? i : -1).filter(i => i >= 0);
+      const ok = picked.length === correctIdx.length && correctIdx.every(i => picked.includes(i));
+      if (ok) markSolved(cKey, ch.explain);
+      else showErr(cKey, '答案還不完全正確喔，請再仔細核對選項！');
+    }
+
+    // --- 6. Single Choice ---
+    function renderSingle(cKey, ch, solved) {
+      const picked = state.singlePicked[cKey];
+      return `<div class="opt-list">
+        ${ch.options.map((o, i) => {
+          let cls = '';
+          if (solved && o.ok) cls = 'correct';
+          else if (picked === i && !o.ok) cls = 'wrong';
+          return `<button class="opt-btn ${cls}" ${solved ? 'disabled' : ''} onclick="pickSingle('${cKey}',${i})">
+            <span>${String.fromCharCode(65 + i)}.</span> <span>${o.text}</span>
+          </button>`;
+        }).join('')}
+      </div>`;
+    }
+    function pickSingle(cKey, i) {
+      const [sid, qid] = cKey.split('-').map(Number);
+      const ch = STAGES.find(s => s.id === sid).challenges[qid];
+      state.singlePicked[cKey] = i;
+      if (ch.options[i].ok) {
+        markSolved(cKey, ch.explain);
+      } else {
+        saveState(); renderAll();
+        showErr(cKey, '這個選擇不太妥當喔，再想想課本的建議！');
+      }
+    }
+
+    function goNextStage() {
+      if (state.currentStage < STAGES.length) {
+        state.currentStage++;
+        state.phase = 'read';
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function renderCertificate() {
+      const m = Math.floor(state.seconds / 60);
+      const s = state.seconds % 60;
+      return `
+        <div class="cert-card">
+          <div style="font-size:3rem;">🏆🛡️🎉</div>
+          <h2 class="cert-title">恭喜完成《化解危機總動員》全關卡！</h2>
+          <p>你已經學會如何用感官與資源「覺察 → 分析 → 判斷」危機，並掌握事前預防與應變技巧！</p>
+          <div class="no-print">
+            <label for="stu-name">輸入你的姓名印上證書：</label><br/>
+            <input id="stu-name" class="name-input" placeholder="例如：五年甲班 王小明" value="${state.studentName}" oninput="state.studentName=this.value;saveState();document.getElementById('cert-name-show').textContent=this.value||'危機化解小英雄';" />
+          </div>
+          <p style="font-size:1.2rem;margin:12px 0;">頒發給：<strong id="cert-name-show" style="color:#0F766E;font-size:1.35rem;">${state.studentName || '危機化解小英雄'}</strong></p>
+          <p style="color:#475569;">總積分：<strong>${state.score} 分</strong> ｜ 學習時間：<strong>${m} 分 ${s} 秒</strong></p>
+          <div class="no-print" style="margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="window.print()">🖨️ 列印／存成 PDF 證書</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Init
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>

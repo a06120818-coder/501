@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五上綜合 單元二《悅己納人》20分鐘自學闖關樂園</title>
+  <style>
+    :root {
+      --bg: #F3FBF7;
+      --surface: #FFFFFF;
+      --primary: #10B981;
+      --primary-dark: #059669;
+      --primary-soft: #D1FAE5;
+      --accent: #8B5CF6;
+      --accent-dark: #7C3AED;
+      --accent-soft: #EDE9FE;
+      --warm: #F59E0B;
+      --warm-soft: #FEF3C7;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --shadow: 0 10px 28px rgba(16, 185, 129, 0.1);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(#A7F3D0 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      color: var(--text);
+      line-height: 1.7;
+      padding-bottom: 60px;
+    }
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(135deg, #D1FAE5 0%, #EDE9FE 100%);
+      border-bottom: 3px solid #10B981;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      padding: 12px 18px;
+    }
+    .hud-inner {
+      max-width: 1060px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #10B981, #0D9488);
+      color: #fff; display: grid; place-items: center; font-size: 24px;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; color: #0F172A; }
+    .brand p { margin: 0; font-size: 0.82rem; color: #475569; }
+    .hud-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill {
+      background: #fff; border: 2px solid #6EE7B7; border-radius: 999px;
+      padding: 5px 13px; font-size: 0.86rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .pill.timer { border-color: #C4B5FD; color: #6D28D9; }
+    .pill.score { border-color: #34D399; color: #047857; }
+    .btn-icon {
+      background: #fff; border: 2px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text);
+    }
+    .btn-icon:hover { background: #F8FAFC; }
+
+    .container { max-width: 1020px; margin: 22px auto 0; padding: 0 16px; }
+    .stage-map {
+      background: var(--surface); border-radius: var(--radius); padding: 16px 20px;
+      box-shadow: var(--shadow); margin-bottom: 22px; border: 2px solid #A7F3D0;
+    }
+    .map-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .map-title { font-weight: 800; font-size: 0.98rem; color: #047857; }
+    .pace-hint { font-size: 0.82rem; color: var(--muted); }
+    .stage-nodes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .stage-nodes { grid-template-columns: repeat(2, 1fr); } }
+    .stage-btn {
+      background: #F8FAFC; border: 2px solid var(--border); border-radius: 14px;
+      padding: 10px 8px; text-align: center; cursor: pointer; transition: all 0.2s; font-family: inherit;
+    }
+    .stage-btn:hover:not(:disabled) { border-color: var(--primary); transform: translateY(-2px); }
+    .stage-btn.active { background: var(--primary-soft); border-color: var(--primary); }
+    .stage-btn.done { background: #EDE9FE; border-color: var(--accent); }
+    .stage-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .stage-num { font-size: 0.75rem; font-weight: 800; color: var(--muted); display: block; }
+    .stage-btn.active .stage-num { color: #047857; }
+    .stage-btn.done .stage-num { color: #6D28D9; }
+    .stage-name { font-size: 0.88rem; font-weight: 700; color: var(--text); display: block; margin-top: 2px; }
+    .stage-badge { font-size: 0.75rem; margin-top: 4px; display: inline-block; }
+
+    .panel {
+      background: var(--surface); border-radius: var(--radius); padding: 26px;
+      box-shadow: var(--shadow); border: 2px solid #F1F5F9; animation: fadeIn 0.35s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .stage-banner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 16px; border-bottom: 2px dashed var(--border); margin-bottom: 20px;
+    }
+    .stage-banner h2 { margin: 0; font-size: 1.4rem; color: #0F172A; }
+    .phase-tabs { display: flex; gap: 8px; background: #F1F5F9; padding: 5px; border-radius: 12px; }
+    .phase-tab {
+      border: none; background: transparent; padding: 8px 14px; border-radius: 9px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer; color: var(--muted); font-family: inherit;
+    }
+    .phase-tab.active { background: #fff; color: #0F172A; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .phase-tab.locked { opacity: 0.55; }
+
+    .read-progress-bar { background: #F1F5F9; border-radius: 999px; height: 12px; overflow: hidden; margin: 10px 0 18px; }
+    .read-progress-fill { height: 100%; background: linear-gradient(90deg, #10B981, #8B5CF6); transition: width 0.35s ease; }
+    .read-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .knowledge-card {
+      background: #ECFDF5; border: 2px solid #A7F3D0; border-radius: 16px;
+      padding: 18px; cursor: pointer; transition: all 0.25s;
+    }
+    .knowledge-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.14); }
+    .knowledge-card.read { background: #F5F3FF; border-color: #C4B5FD; }
+    .kc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .kc-tag { font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #D1FAE5; color: #047857; }
+    .knowledge-card.read .kc-tag { background: #EDE9FE; color: #6D28D9; }
+    .kc-status { font-size: 0.8rem; font-weight: 700; color: #059669; }
+    .knowledge-card.read .kc-status { color: #7C3AED; }
+    .kc-title { margin: 0 0 8px; font-size: 1.08rem; color: #0F172A; }
+    .kc-body { font-size: 0.94rem; color: #334155; display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #CBD5E1; }
+    .knowledge-card.open .kc-body { display: block; animation: fadeIn 0.25s ease; }
+    .kc-prompt { font-size: 0.88rem; color: #64748B; margin: 0; }
+    .knowledge-card.open .kc-prompt { display: none; }
+    .kc-body ul { margin: 6px 0; padding-left: 20px; }
+    .kc-tip { background: #fff; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 8px; margin-top: 10px; font-size: 0.88rem; color: #5B21B6; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 22px; font-size: 0.96rem;
+      font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #10B981, #0D9488); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-primary:disabled { background: #CBD5E1; box-shadow: none; cursor: not-allowed; }
+    .btn-accent { background: linear-gradient(135deg, #8B5CF6, #6366F1); color: #fff; }
+    .btn-outline { background: #fff; border: 2px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); }
+    .action-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; flex-wrap: wrap; gap: 12px; }
+
+    .quiz-box { background: #F8FAFC; border: 2px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .q-badge { background: var(--accent-soft); color: var(--accent-dark); font-size: 0.82rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
+    .q-title { font-size: 1.08rem; font-weight: 800; margin: 0 0 12px; color: #0F172A; }
+
+    .sort-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; min-height: 48px; padding: 10px; background: #fff; border-radius: 12px; border: 2px dashed #CBD5E1; }
+    .chip { background: #D1FAE5; border: 2px solid #10B981; color: #065F46; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer; user-select: none; }
+    .chip.selected { background: #8B5CF6; border-color: #6D28D9; color: #fff; }
+    .chip.correct { background: #DCFCE7; border-color: #16A34A; color: #166534; }
+    .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .bucket { background: #fff; border: 2px solid #CBD5E1; border-radius: 14px; padding: 12px; min-height: 110px; cursor: pointer; }
+    .bucket:hover { border-color: var(--accent); }
+    .bucket h4 { margin: 0 0 8px; font-size: 0.95rem; }
+    .bucket-items { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .match-grid { grid-template-columns: 1fr; } }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-item { background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-weight: 600; font-size: 0.92rem; text-align: left; }
+    .match-item.selected { background: #EDE9FE; border-color: #8B5CF6; }
+    .match-item.matched { background: #DCFCE7; border-color: #16A34A; color: #166534; cursor: default; }
+
+    .seq-slots { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .seq-slot { flex: 1; min-width: 150px; background: #fff; border: 2px dashed #94A3B8; border-radius: 12px; padding: 10px; text-align: center; min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; }
+    .seq-slot.filled { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
+
+    .opt-list { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn { background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 12px 15px; text-align: left; font-size: 0.95rem; font-weight: 600; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 10px; }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #ECFDF5; }
+    .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: #16A34A; background: #DCFCE7; color: #166534; }
+    .opt-btn.wrong { border-color: #E11D48; background: #FFE4E6; color: #9F1239; }
+
+    .kit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+    .kit-item { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 12px 10px; text-align: center; cursor: pointer; user-select: none; }
+    .kit-item.picked { background: #EDE9FE; border-color: #8B5CF6; }
+    .kit-item.correct { background: #DCFCE7; border-color: #16A34A; }
+    .kit-emoji { font-size: 1.7rem; display: block; margin-bottom: 4px; }
+    .kit-name { font-size: 0.86rem; font-weight: 700; }
+
+    .feedback { margin-top: 12px; padding: 12px 15px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; display: none; }
+    .feedback.show { display: block; animation: fadeIn 0.25s ease; }
+    .feedback.ok { background: #DCFCE7; color: #166534; border: 2px solid #86EFAC; }
+    .feedback.err { background: #FFE4E6; color: #9F1239; border: 2px solid #FDA4AF; }
+
+    .cert-card { background: linear-gradient(135deg, #ECFDF5 0%, #EDE9FE 100%); border: 4px double #10B981; border-radius: 22px; padding: 28px; text-align: center; margin-top: 18px; }
+    .cert-title { font-size: 1.5rem; color: #047857; margin: 6px 0; }
+    .name-input { padding: 8px 14px; border: 2px solid #10B981; border-radius: 10px; font-size: 1rem; font-family: inherit; text-align: center; margin: 8px 0; }
+    @media print { header, .stage-map, .no-print { display: none !important; } body { background: #fff; } .panel { box-shadow: none; border: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <header>
+    <div class="hud-inner">
+      <div class="brand">
+        <div class="brand-icon">🌱</div>
+        <div>
+          <h1>五上綜合 單元二《悅己納人》</h1>
+          <p>先讀課本重點，再來趣味闖關！建議學習時間：20 分鐘</p>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="pill timer">⏱️ 學習計時：<span id="timer-display">00:00</span> / 20:00</div>
+        <div class="pill score">⭐ 積分：<span id="score-display">0</span></div>
+        <button class="btn-icon" id="sound-toggle" onclick="toggleSound()">🔊 音效開</button>
+        <button class="btn-icon" onclick="resetAll()">🔄 重新開始</button>
+        <a href="./index.html" class="btn-icon" style="text-decoration:none;">🏠 回單元選單</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stage-map">
+      <div class="map-header">
+        <span class="map-title">🌿 悅己納人探索地圖（共 5 關，每關約 4 分鐘）</span>
+        <span class="pace-hint">💡 提示：每關須先點開全部「知識探索卡」才能解鎖闖關題喔！</span>
+      </div>
+      <div class="stage-nodes" id="stage-nodes"></div>
+    </section>
+    <section class="panel" id="main-panel"></section>
+  </main>
+
+  <script>
+    let soundOn = true, audioCtx = null;
+    function playTone(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'ok') {
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === 'err') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240, now); osc.frequency.setValueAtTime(190, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.3);
+        } else {
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.12);
+        }
+      } catch (e) {}
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('sound-toggle').textContent = soundOn ? '🔊 音效開' : '🔇 音效關';
+    }
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const colors = ['#10B981', '#8B5CF6', '#F59E0B', '#EC4899', '#0EA5E9'];
+      const pieces = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 6, c: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2 + Math.random() * 4, vy: 2 + Math.random() * 4, rot: Math.random() * 360
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += 5;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r * 1.4); ctx.restore();
+        });
+        frame++;
+        if (frame < 110) requestAnimationFrame(draw); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    const STAGES = [
+      {
+        id: 1,
+        shortTitle: '特質停看聽',
+        title: '第一關：特質停看聽（認識自己與他人）',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動1・觀察家人',
+            title: '🏠 家人生活中的個人特質',
+            body: `<ul>
+              <li><strong>從休閒與家事觀察：</strong>媽媽文靜愛彈琴、煮飯前細心洗食材；爸爸幽默愛分享影片、摺衣服卻很急躁；姐姐活潑外向愛打籃球；弟弟做家事容易分心。</li>
+              <li><strong>互相影響與差異：</strong>有些特質是跟家人一起生活互相影響（如跟媽媽學細心），也有些特質是天生的，每個人不一樣很正常！</li>
+            </ul>`
+          },
+          {
+            tag: '活動1・觀察同學',
+            title: '🏫 班上同學的閃亮特質',
+            body: `<ul>
+              <li><strong>阿凱：</strong>充滿喜感，下課常模仿逗大家笑。</li>
+              <li><strong>信慧：</strong>有責任感反應快，水龍頭壞了立刻分工通報與擦水。</li>
+              <li><strong>美嘉：</strong>雖然沉默少聊天，但<strong>很有美感</strong>，藝文競賽常得獎！</li>
+              <li><strong>香香：</strong>很大方，總願意把用品借給同學。</li>
+            </ul><div class="kc-tip">💡 課本提醒：安靜不代表沒優點，每個人展現特質的地方都不一樣！</div>`
+          },
+          {
+            tag: '活動1・雙面鏡',
+            title: '🪞 我認識的自己 vs 別人眼中的我',
+            body: `<ul>
+              <li><strong>可能出現的驚喜差異：</strong>我以為自己「熱心愛幫忙」，同學卻覺得「管太多」；我擔心自己「粗心大意」，同學卻覺得「這樣很可愛」；同學說我「愛冒險」，我覺得自己是「勇於嘗試」。</li>
+              <li><strong>訪問他人收穫多：</strong>透過訪問家人和同學，能發現自己沒注意到的優點與需要調整的小缺點！</li>
+            </ul>`
+          },
+          {
+            tag: '活動1・特質轉化',
+            title: '✨ 把不討喜的特質變身好特質！',
+            body: `<ul>
+              <li><strong>「固執」的兩面：</strong>小組討論只堅持己見（不適當） → 重視環保每天堅持帶水壺、不買瓶裝水，就是「<strong>擇善固執</strong>」（適當）！</li>
+              <li><strong>「心直口快」的兩面：</strong>未經思考說出傷人的話（不適當） → 當別人詢問意見時真心給建議，就是「<strong>真誠直率</strong>」（適當）！</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'match',
+            title: '挑戰 1：課本人物特質連連看！',
+            pairs: [
+              { id: 'u1', left: '美嘉（沉默少互動，但藝文常得獎）', right: '很有美感與藝術天分' },
+              { id: 'u2', left: '信慧（水龍頭壞了立刻分工處理）', right: '有責任感且反應很快' },
+              { id: 'u3', left: '「熱心愛幫忙」在別人眼中可能是', right: '有時候讓人覺得管太多' },
+              { id: 'u4', left: '「粗心大意」在同學眼中可能是', right: '覺得這樣的個性很可愛' }
+            ],
+            explain: '太棒了！每個人的特質在不同人眼中可能會有不同的解讀喔！'
+          },
+          {
+            type: 'sort',
+            title: '挑戰 2：特質表現魔法師！（把行為分到「適當的好表現」或「不適當的表現」）',
+            buckets: [
+              { id: 'ok', label: '🌟 適當發揮的好特質' },
+              { id: 'ng', label: '⚠️ 不適當的表現' }
+            ],
+            items: [
+              { id: 't1', text: '堅持每天帶環保水壺（擇善固執）', ans: 'ok' },
+              { id: 't2', text: '小組討論硬要別人照自己的意思做', ans: 'ng' },
+              { id: 't3', text: '別人問意見時真心給予建議（真誠直率）', ans: 'ok' },
+              { id: 't4', text: '聊天不經思考說出讓同學受傷的話', ans: 'ng' },
+              { id: 't5', text: '帶弟弟過馬路時牽緊手仔細叮嚀', ans: 'ok' },
+              { id: 't6', text: '喜歡布置教室卻忘記完成時間', ans: 'ng' }
+            ],
+            explain: '原本看似缺點的「固執」或「直率」，只要用在對的情境就能變成令人欣賞的優點！'
+          },
+          {
+            type: 'single',
+            title: '挑戰 3：關於「自己與家人的特質」，下列哪個說法最符合課本觀點？',
+            options: [
+              { text: '我的特質必須和爸爸媽媽完全一模一樣才正常', ok: false },
+              { text: '有些特質會受家人生活習慣影響，有些則是天生的，不一樣很正常', ok: true },
+              { text: '安靜不愛講話的同學一定沒有任何優點', ok: false },
+              { text: '只有自己看自己的評價才準，不用聽別人的觀察', ok: false }
+            ],
+            explain: '沒錯！特質既有天生的部分，也會受家人環境互相影響，每個人獨特都很正常。'
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: '你我都特別',
+        title: '第二關：你我都特別（面對同一件事的不同反應）',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動2・動機不同',
+            title: '🪟 為什麼大家都想搶著「擦窗戶」？',
+            body: `<ul>
+              <li>同樣選擦窗戶，原因大不同：有人因為<strong>擅長</strong>可輕鬆完成、有人喜歡<strong>獨立完成</strong>很自在、有人喜歡擦亮後的<strong>成就感</strong>、有人想試拿長柄刷覺得<strong>有趣</strong>！</li>
+              <li><strong>看影片的喜好也不同：</strong>愛表演→選秀節目；愛學習→動物知識；愛烹飪→美食節目；膽小又好奇→找家人陪看恐怖片；愛追根究柢→推理影片。</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・反應類型',
+            title: '🎭 面對同一件事，大家的「類型」大不同',
+            body: `<ul>
+              <li><strong>上臺報告前：</strong>一緊張就肚子痛（緊張型）、被同學影響也緊張（容易受影響型）、準備充分穩穩報告（理性型）、喜歡被關注超開心（表演型）。</li>
+              <li><strong>廚房切水果：</strong>提醒刀很鋒利（體貼型）、一人削皮一人切（互助合作型）。</li>
+              <li><strong>最後一個出門：</strong>檢查瓦斯電源（謹慎型）、又忘東忘西（迷糊型）、照自己步調慢慢來（慢條斯理型）。</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・生活觀察',
+            title: '📓 生活觀察紀錄與同理態度',
+            body: `<ul>
+              <li><strong>沛誠抽屜塞太滿掉地上：</strong>差點害我跌倒雖然有點生氣，但想一想「他不是故意的，只是不會整理」，我願意<strong>陪他一起整理</strong>並提醒收到儲物櫃！</li>
+              <li><strong>小威上課常走動：</strong>明坤愛表現、小威愛走動，有時小威直接往講臺走，也許是<strong>想幫忙擦黑板</strong>，先觀察與用手勢提醒，不急著貼標籤。</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'match',
+            title: '挑戰 1：反應類型偵探！（將事件中的反應與類型配對）',
+            pairs: [
+              { id: 'm1', left: '上臺報告前覺得「太棒了，大家可以看見我！」', right: '表演型' },
+              { id: 'm2', left: '最後出門一定仔細檢查瓦斯和電源', right: '謹慎型' },
+              { id: 'm3', left: '切水果時跟妹妹一人削皮、一人切塊', right: '互助合作型' },
+              { id: 'm4', left: '習慣照自己的步調慢慢做事', right: '慢條斯理型' }
+            ],
+            explain: '每個人的特質不同，面對同一件事自然會有截然不同的反應！'
+          },
+          {
+            type: 'multi',
+            title: '挑戰 2：同學們都選擇打掃「擦窗戶」，課本提到哪些可能的原因？（複選，選出 3 個）',
+            options: [
+              { text: '自己擅長擦窗戶，可以輕鬆完成', ok: true },
+              { text: '可以一個人獨立完成，不用配合別人比較自在', ok: true },
+              { text: '把玻璃擦得亮晶晶的很有成就感', ok: true },
+              { text: '因為擦窗戶可以趁機偷懶不用做事', ok: false }
+            ],
+            explain: '看似一樣的選擇，背後可能有擅長、喜歡獨立、成就感或新鮮感等不同動機喔！'
+          },
+          {
+            type: 'single',
+            title: '挑戰 3：王明明在教室差點被沛誠掉在地上的物品絆倒，他如何調整自己的態度？',
+            options: [
+              { text: '生氣地把沛誠的東西全部踢到走廊', ok: false },
+              { text: '體諒沛誠不是故意的、只是不太會整理，主動陪他一起整理抽屜', ok: true },
+              { text: '從此再也不跟沛誠講話', ok: false },
+              { text: '在全班面前嘲笑沛誠是迷糊鬼', ok: false }
+            ],
+            explain: '能站在對方角度體諒並主動伸出援手，是最棒的包容態度！'
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: '同理心練習室',
+        title: '第三關：同理心練習室（包容與轉念）',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動2・演練1',
+            title: '🏀 遇到同學為錯誤找藉口怎麼辦？',
+            body: `<ul>
+              <li><strong>情境：</strong>社團練球發生狀況，同學總是說「我不是故意的，都是因為……」來推卸責任。</li>
+              <li><strong>同理做法：</strong>不當場發脾氣，先表現出關心；分享自己也曾犯錯的類似經驗，鼓勵她<strong>誠實面對</strong>。</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・演練2',
+            title: '📚 遇到隨性常忘記歸還公物的同學',
+            body: `<ul>
+              <li><strong>情境：</strong>沛誠比較隨性，常忘記把公用物品歸位，影響下一個人使用。</li>
+              <li><strong>同理做法：</strong>記住「沛誠也有很多優點，<strong>不要只放大他的缺點</strong>」，相處時保持耐心慢慢引導提醒他。</li>
+            </ul>`
+          },
+          {
+            tag: '活動2・演練3',
+            title: '🌧️ 好朋友很悲觀、常散發負能量',
+            body: `<ul>
+              <li><strong>情境：</strong>朋友抱怨「下雨好討厭，每次下雨心情都很差」。</li>
+              <li><strong>轉念與同理：</strong>鼓勵他正向思考（例如：「<strong>下雨天水庫就能進帳，不會缺水！</strong>」），並提醒不順心時可以尋求幫助。</li>
+              <li><strong>心態調整：</strong>如果無法改變別人，就試著調整自己的想法，發揮同理心設身處地為對方著想！</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'single',
+            title: '挑戰 1：好朋友抱怨「下雨好討厭，每次下雨我心情都很差」，哪個回應最能引導他正向思考？',
+            options: [
+              { text: '對啊，下雨真的超煩，我們一起生氣吧', ok: false },
+              { text: '換個角度想，下雨天水庫就有水進帳，大家才不會面臨缺水危機喔！', ok: true },
+              { text: '你每次都這麼悲觀，我不想聽你說話了', ok: false },
+              { text: '叫老天爺馬上出太陽不就好了', ok: false }
+            ],
+            explain: '太棒了！用正向思考幫朋友看到下雨的好處，能有效轉換情緒！'
+          },
+          {
+            type: 'sort',
+            title: '挑戰 2：包容接納態度大考驗！',
+            buckets: [
+              { id: 'care', label: '💛 包容與同理心的做法' },
+              { id: 'hurt', label: '💔 容易產生衝突的做法' }
+            ],
+            items: [
+              { id: 'c1', text: '不放大缺點，也看見對方的優點', ans: 'care' },
+              { id: 'c2', text: '對方一忘記歸位就大聲斥責他很笨', ans: 'hurt' },
+              { id: 'c3', text: '分享自己犯錯的經驗鼓勵誠實面對', ans: 'care' },
+              { id: 'c4', text: '無法改變別人時試著調整自己的心態', ans: 'care' },
+              { id: 'c5', text: '強迫所有人都必須跟自己想法一樣', ans: 'hurt' }
+            ],
+            explain: '發揮同理心、看見優點並保持耐心，自己也會覺得更開心喔！'
+          },
+          {
+            type: 'sequence',
+            title: '挑戰 3：當同學的行為影響到大家時，課本教我們如何練習包容？（請排出 3 步驟）',
+            steps: [
+              '1️⃣ 先控制脾氣，試著了解對方的原因與心情',
+              '2️⃣ 不放大缺點，用耐心與關心引導對方',
+              '3️⃣ 若無法改變對方，學會調整自己的想法與態度'
+            ],
+            explain: '完全正確！這三步驟能幫我們在人際互動中更有智慧與彈性。'
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: '我們都很棒',
+        title: '第四關：我們都很棒（欣賞他人與自我發揮）',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '活動3・表達欣賞',
+            title: '👏 把「欣賞與羨慕」說出來！',
+            body: `<ul>
+              <li><strong>多元表達方式：</strong>害羞不敢當面說，可以在<strong>回饋表或卡片寫下具體讚美</strong>；也可以直接稱讚哥哥努力減碳，或虛心向筆記條理分明的志明請教技巧、請運動好的曉偉陪練。</li>
+              <li><strong>轉化心情：</strong>以前看到別人比自己好會生悶氣，後來發現別人付出更多努力，學會「<strong>把羨慕變成努力的動力</strong>」！</li>
+            </ul>`
+          },
+          {
+            tag: '活動3・日常發揮',
+            title: '🎪 園遊會與話劇的夢幻分工',
+            body: `<ul>
+              <li><strong>園遊會擺攤：</strong>行動不便但計算好→<strong>收錢找零</strong>；擅長畫畫→<strong>海報設計</strong>；聲音宏亮→<strong>招呼客人</strong>；細心謹慎→<strong>倒飲料不灑出</strong>。</li>
+              <li><strong>話劇表演：</strong>手很巧→<strong>製作道具</strong>；肢體語言豐富→<strong>上臺表演</strong>；力氣大→<strong>幫忙搬道具</strong>；想像力豐富→編劇演出。</li>
+            </ul>`
+          },
+          {
+            tag: '活動3・調整與接納',
+            title: '🌈 面對困擾：探索原因 → 調整 → 接納',
+            body: `<ul>
+              <li><strong>內向沒人找玩：</strong>探索原因（是不是太害羞都沒說話，同學不知道怎麼相處？） → 鼓起勇氣主動詢問並試著表達 → 交到朋友！</li>
+              <li><strong>對身高太高困擾：</strong>排隊總是站最後 → 詢問家人後發現<strong>長得高的好處</strong>（拿高處物品、適合打籃球） → 接納自己，覺得長得高其實很棒！</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'kit',
+            title: '挑戰 1：園遊會＆話劇夢幻分工！請選出「5 個」最能發揮特質的正確安排（共 8 個選項）',
+            targetCount: 5,
+            items: [
+              { id: 'w1', emoji: '🧮', name: '計算能力好 → 負責收錢找零', ok: true },
+              { id: 'w2', emoji: '🎨', name: '擅長畫畫 → 負責海報設計', ok: true },
+              { id: 'w3', emoji: '📢', name: '聲音宏亮 → 負責招呼客人', ok: true },
+              { id: 'w4', emoji: '🥤', name: '細心謹慎 → 倒飲料不灑出', ok: true },
+              { id: 'w5', emoji: '🎭', name: '手很巧 → 製作話劇道具', ok: true },
+              { id: 'w6', emoji: '🤫', name: '極度怕生不敢說話 → 強迫當招客員', ok: false },
+              { id: 'w7', emoji: '💪', name: '力氣很小 → 獨自搬最重的器材', ok: false },
+              { id: 'w8', emoji: '😤', name: '容易生氣急躁 → 不適合團隊只准獨處', ok: false }
+            ],
+            explain: '太棒了！讓每個人在適合的位置發光，團隊就會變得超強！'
+          },
+          {
+            type: 'single',
+            title: '挑戰 2：看到同學考試成績進步很多，課本中的同學學會用什麼心態面對？',
+            options: [
+              { text: '生悶氣覺得不公平', ok: false },
+              { text: '把羨慕轉換成自己努力的動力，並向對方學習優點', ok: true },
+              { text: '認為對方一定是運氣好', ok: false },
+              { text: '故意把對方的筆記藏起來', ok: false }
+            ],
+            explain: '欣賞別人付出努力的成果，把羨慕變成自己的動力，自己也會跟著進步！'
+          },
+          {
+            type: 'sequence',
+            title: '挑戰 3：當我們對自己的表現不滿意或感到困擾時，課本建議的成長三步驟是？',
+            steps: [
+              '1️⃣ 探索原因（思考困擾或沒人找玩的原因）',
+              '2️⃣ 調整方法（主動溝通、請教或嘗試新做法）',
+              '3️⃣ 接納與收穫（看見自身特質的好處並悅納自己）'
+            ],
+            explain: '先探索原因、再嘗試調整，最後就能更欣賞與接納獨一無二的自己！'
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: '總複習 Boss 戰',
+        title: '第五關：悅己納人總動員 Boss 戰＆學習證書',
+        est: '約 4 分鐘',
+        cards: [
+          {
+            tag: '單元總整理',
+            title: '💖 面對他人 & 面對自己的黃金心法',
+            body: `<ul>
+              <li><strong>面對他人，我可以：</strong>1. 欣賞對方做事的方法與態度；2. 試著了解並接受對方的動機與想法；3. 調整自己的想法；4. 學習良好的溝通表達方法。</li>
+              <li><strong>面對自己，我可以：</strong>1. 覺察自己對事件的反應；2. 進一步認識自己內心的感受與想法；3. 探究事件造成的影響；4. <strong>悅納自己的想法和感受</strong>，把還沒辦法改變的部分變成學習動力！</li>
+            </ul>`
+          }
+        ],
+        challenges: [
+          {
+            type: 'single',
+            title: 'Boss 題 1：「同樣的特質所表現出來的可能是缺點，也可能是優點」，以下哪個例子最能說明這句話？',
+            options: [
+              { text: '討論時固執己見令人困擾，但堅持環保帶水壺則是「擇善固執」', ok: true },
+              { text: '優點永遠是優點，缺點永遠不可能變成優點', ok: false },
+              { text: '只要自己開心，不管場合怎麼表現都可以', ok: false },
+              { text: '每個人都應該改掉所有特別的個性', ok: false }
+            ],
+            explain: '完全正確！懂得在適當場合展現特質，缺點也能變優點！'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 2：比較害羞的同學，如果想表達對同學的欣賞之意，課本建議可以怎麼做？',
+            options: [
+              { text: '在心裡想一想就好，永遠不要讓對方知道', ok: false },
+              { text: '在回饋表或小卡片上寫下具體的讚美與觀察', ok: true },
+              { text: '用開玩笑或嘲諷的語氣稱讚', ok: false },
+              { text: '請別人幫忙假裝是自己寫的', ok: false }
+            ],
+            explain: '寫卡片或回饋表具體讚美，既能克服害羞又能讓對方感受到溫暖！'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 3：課本中「對自己身高太高感到困擾」的同學，最後為什麼覺得長得高是件不錯的事？',
+            options: [
+              { text: '因為他突然變矮了', ok: false },
+              { text: '和家人討論後，發現長得高可以拿高處物品、適合打籃球等好處', ok: true },
+              { text: '因為老師規定長得高不用打掃', ok: false },
+              { text: '因為他不再去排隊了', ok: false }
+            ],
+            explain: '換個角度看見自己的優勢，就能接納目前無法改變的部分！'
+          },
+          {
+            type: 'single',
+            title: 'Boss 題 4：嘉玲有時說話口氣不太好，如果運用「同理心」思考，我們可以怎麼想？',
+            options: [
+              { text: '她一定就是討厭我', ok: false },
+              { text: '她可能只是求好心切，不是針對我，可以試著理解與溝通', ok: true },
+              { text: '用更兇的口氣罵回去', ok: false },
+              { text: '聯合全班不要理她', ok: false }
+            ],
+            explain: '試著了解對方的動機與求好心切，就能減少很多誤會！'
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = '綜合5上_單元二_quest_v1';
+    let state = {
+      currentStage: 1, phase: 'read', score: 0, seconds: 0, studentName: '',
+      readCards: {}, solvedChallenges: {}, completedStages: {},
+      selectedChip: null, sortBuckets: {}, matchSelLeft: null, matchedPairs: {},
+      seqOrder: {}, kitPicked: {}, multiPicked: {}, singlePicked: {}
+    };
+    function loadState() { try { const r = localStorage.getItem(STORAGE_KEY); if (r) state = { ...state, ...JSON.parse(r) }; } catch (e) {} }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+    function resetAll() { if (confirm('確定要清除所有闖關紀錄並重新開始嗎？')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
+
+    setInterval(() => {
+      state.seconds++;
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0'), s = String(state.seconds % 60).padStart(2, '0');
+      const el = document.getElementById('timer-display'); if (el) el.textContent = `${m}:${s}`;
+      if (state.seconds % 10 === 0) saveState();
+    }, 1000);
+
+    function isStageUnlocked(id) { return id === 1 || !!state.completedStages[id - 1]; }
+    function renderMap() {
+      const container = document.getElementById('stage-nodes'); container.innerHTML = '';
+      STAGES.forEach(st => {
+        const unlocked = isStageUnlocked(st.id), done = !!state.completedStages[st.id], active = state.currentStage === st.id;
+        const btn = document.createElement('button');
+        btn.className = `stage-btn ${active ? 'active' : ''} ${done ? 'done' : ''}`;
+        btn.disabled = !unlocked;
+        btn.onclick = () => { state.currentStage = st.id; state.phase = 'read'; saveState(); renderAll(); };
+        btn.innerHTML = `<span class="stage-num">第 ${st.id} 關・${st.est}</span><span class="stage-name">${st.shortTitle}</span><span class="stage-badge">${done ? '✅ 已通關' : (unlocked ? '🔥 進行中' : '🔒 未解鎖')}</span>`;
+        container.appendChild(btn);
+      });
+      document.getElementById('score-display').textContent = state.score;
+    }
+
+    function getReadCount(st) { return st.cards.filter((_, i) => state.readCards[`${st.id}-${i}`]).length; }
+    function allCardsRead(st) { return getReadCount(st) === st.cards.length; }
+    function allChallengesSolved(st) { return st.challenges.every((_, i) => !!state.solvedChallenges[`${st.id}-${i}`]); }
+
+    function renderAll() {
+      renderMap();
+      const stage = STAGES.find(s => s.id === state.currentStage), panel = document.getElementById('main-panel'), canQuiz = allCardsRead(stage);
+      if (state.phase === 'quiz' && !canQuiz) state.phase = 'read';
+      let html = `<div class="stage-banner"><div><h2>${stage.title}</h2></div>
+        <div class="phase-tabs">
+          <button class="phase-tab ${state.phase === 'read' ? 'active' : ''}" onclick="switchPhase('read')">📖 先讀一讀 (${getReadCount(stage)}/${stage.cards.length})</button>
+          <button class="phase-tab ${state.phase === 'quiz' ? 'active' : ''} ${!canQuiz ? 'locked' : ''}" onclick="switchPhase('quiz')">🎮 再來闖關 ${canQuiz ? '' : '🔒'}</button>
+        </div></div>`;
+      if (state.phase === 'read') {
+        const pct = Math.round((getReadCount(stage) / stage.cards.length) * 100);
+        html += `<p style="margin:0;color:#475569;">👇 請點擊下方每一張<strong>知識探索卡</strong>展開閱讀課文重點，全部讀完即可解鎖本關挑戰！</p>
+          <div class="read-progress-bar"><div class="read-progress-fill" style="width:${pct}%"></div></div>
+          <div class="read-grid">${stage.cards.map((card, idx) => {
+            const isRead = !!state.readCards[`${stage.id}-${idx}`];
+            return `<div class="knowledge-card ${isRead ? 'read open' : ''}" onclick="openCard(${stage.id}, ${idx}, this)">
+              <div class="kc-head"><span class="kc-tag">${card.tag}</span><span class="kc-status">${isRead ? '✅ 已閱讀' : '👆 點擊展開'}</span></div>
+              <h3 class="kc-title">${card.title}</h3><p class="kc-prompt">點開卡片學習課本內容...</p><div class="kc-body">${card.body}</div></div>`;
+          }).join('')}</div>
+          <div class="action-bar"><span style="font-size:0.9rem;color:var(--muted);">已閱讀 ${getReadCount(stage)} / ${stage.cards.length} 張卡片</span>
+          <button class="btn btn-primary" ${canQuiz ? '' : 'disabled'} onclick="switchPhase('quiz')">${canQuiz ? '🚀 我讀完了！開始闖關' : '🔒 請先讀完所有探索卡'}</button></div>`;
+      } else { html += renderChallenges(stage); }
+      panel.innerHTML = html;
+    }
+
+    function switchPhase(p) {
+      const stage = STAGES.find(s => s.id === state.currentStage);
+      if (p === 'quiz' && !allCardsRead(stage)) { alert('請先點開並閱讀完這一關所有的知識探索卡，才能開始闖關喔！'); return; }
+      state.phase = p; saveState(); renderAll();
+    }
+    function openCard(stageId, idx, el) {
+      const key = `${stageId}-${idx}`;
+      if (!state.readCards[key]) { state.readCards[key] = true; state.score += 10; playTone('click'); saveState(); renderAll(); }
+      else el.classList.toggle('open');
+    }
+
+    function renderChallenges(stage) {
+      let html = '';
+      stage.challenges.forEach((ch, idx) => {
+        const cKey = `${stage.id}-${idx}`, solved = !!state.solvedChallenges[cKey];
+        html += `<div class="quiz-box"><div class="quiz-header"><span class="q-badge">${getBadgeText(ch.type)}</span>
+          <span style="font-weight:800;font-size:0.86rem;color:${solved ? '#16A34A' : '#64748B'}">${solved ? '✅ 已過關 (+30分)' : '⏳ 待挑戰'}</span></div>
+          <h3 class="q-title">${ch.title}</h3>`;
+        if (ch.type === 'sort') html += renderSort(cKey, ch, solved);
+        else if (ch.type === 'match') html += renderMatch(cKey, ch, solved);
+        else if (ch.type === 'sequence') html += renderSequence(cKey, ch, solved);
+        else if (ch.type === 'kit') html += renderKit(cKey, ch, solved);
+        else if (ch.type === 'multi') html += renderMulti(cKey, ch, solved);
+        else if (ch.type === 'single') html += renderSingle(cKey, ch, solved);
+        html += `<div class="feedback ${solved ? 'show ok' : ''}" id="fb-${cKey}">${solved ? '🎉 太棒了！' + ch.explain : ''}</div></div>`;
+      });
+      const allDone = allChallengesSolved(stage);
+      if (allDone && !state.completedStages[stage.id]) { state.completedStages[stage.id] = true; saveState(); setTimeout(() => { launchConfetti(); renderMap(); }, 150); }
+      if (stage.id < STAGES.length) {
+        html += `<div class="action-bar"><button class="btn btn-outline" onclick="switchPhase('read')">⬅️ 回去複習課文</button>
+          <button class="btn btn-primary" ${allDone ? '' : 'disabled'} onclick="goNextStage()">${allDone ? `🎉 通關成功！前往第 ${stage.id + 1} 關 ➡️` : '請完成本關所有挑戰即可前往下一關'}</button></div>`;
+      } else if (allDone) { html += renderCertificate(); }
+      else { html += `<div class="action-bar"><button class="btn btn-outline" onclick="switchPhase('read')">⬅️ 回去複習總整理</button><span style="font-weight:700;color:#047857;">完成全部 Boss 題即可領取學習證書！</span></div>`; }
+      return html;
+    }
+
+    function getBadgeText(t) { return { sort: '🗂️ 分類遊戲', match: '🔗 連連看配對', sequence: '🔢 步驟排序', kit: '🎭 夢幻分工挑選', multi: '☑️ 多選題', single: '💡 情境抉擇' }[t] || '挑戰題'; }
+    function markSolved(cKey) { if (!state.solvedChallenges[cKey]) { state.solvedChallenges[cKey] = true; state.score += 30; playTone('ok'); saveState(); renderAll(); } }
+    function showErr(cKey, msg) { playTone('err'); const fb = document.getElementById(`fb-${cKey}`); if (fb) { fb.className = 'feedback show err'; fb.innerHTML = '❌ ' + msg; } }
+
+    function renderSort(cKey, ch, solved) {
+      const placed = state.sortBuckets[cKey] || {}, unplaced = ch.items.filter(it => !placed[it.id]);
+      let html = `<div class="sort-pool">${unplaced.length === 0 ? '<span style="color:#64748B;font-size:0.88rem;">詞卡已全部分類完成！請按檢查答案。</span>' :
+        unplaced.map(it => `<span class="chip ${state.selectedChip === it.id ? 'selected' : ''}" onclick="selectChip('${it.id}')">${it.text}</span>`).join('')}</div>
+        <div class="buckets">${ch.buckets.map(b => {
+          const bItems = ch.items.filter(it => placed[it.id] === b.id);
+          return `<div class="bucket" onclick="dropToBucket('${cKey}','${b.id}')"><h4>${b.label}</h4><div class="bucket-items">
+            ${bItems.map(it => `<span class="chip ${solved ? 'correct' : ''}" onclick="event.stopPropagation();removeFromBucket('${cKey}','${it.id}',${solved})">${it.text} ✕</span>`).join('')}</div></div>`;
+        }).join('')}</div>`;
+      if (!solved) html += `<div style="margin-top:12px;"><button class="btn btn-accent" onclick="checkSort('${cKey}')">✅ 檢查分類結果</button></div>`;
+      return html;
+    }
+    function selectChip(id) { state.selectedChip = (state.selectedChip === id) ? null : id; playTone('click'); renderAll(); }
+    function dropToBucket(cKey, bid) { if (!state.selectedChip) return; if (!state.sortBuckets[cKey]) state.sortBuckets[cKey] = {}; state.sortBuckets[cKey][state.selectedChip] = bid; state.selectedChip = null; playTone('click'); saveState(); renderAll(); }
+    function removeFromBucket(cKey, id, solved) { if (solved) return; if (state.sortBuckets[cKey]) delete state.sortBuckets[cKey][id]; saveState(); renderAll(); }
+    function checkSort(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number), ch = STAGES.find(s => s.id === sid).challenges[qid], placed = state.sortBuckets[cKey] || {};
+      if (Object.keys(placed).length < ch.items.length) { showErr(cKey, '還有詞卡沒放進分類框喔！'); return; }
+      const wrong = ch.items.filter(it => placed[it.id] !== it.ans);
+      if (wrong.length === 0) markSolved(cKey);
+      else { wrong.forEach(w => delete state.sortBuckets[cKey][w.id]); saveState(); renderAll(); showErr(cKey, `有 ${wrong.length} 個放錯了，已退回上方，再試一次！`); }
+    }
+
+    function renderMatch(cKey, ch, solved) {
+      const matched = state.matchedPairs[cKey] || {}, rightItems = [...ch.pairs].sort((a, b) => a.right.localeCompare(b.right, 'zh-Hant'));
+      return `<div class="match-grid"><div class="match-col">${ch.pairs.map(p => {
+        const isM = solved || !!matched[p.id], isSel = state.matchSelLeft === `${cKey}:${p.id}`;
+        return `<button class="match-item ${isM ? 'matched' : ''} ${isSel ? 'selected' : ''}" ${isM ? 'disabled' : ''} onclick="pickLeft('${cKey}','${p.id}')">${p.left}</button>`;
+      }).join('')}</div><div class="match-col">${rightItems.map(p => {
+        const isM = solved || !!matched[p.id];
+        return `<button class="match-item ${isM ? 'matched' : ''}" ${isM ? 'disabled' : ''} onclick="pickRight('${cKey}','${p.id}')">${p.right}</button>`;
+      }).join('')}</div></div>`;
+    }
+    function pickLeft(cKey, pid) { state.matchSelLeft = `${cKey}:${pid}`; playTone('click'); renderAll(); }
+    function pickRight(cKey, pid) {
+      if (!state.matchSelLeft || !state.matchSelLeft.startsWith(cKey + ':')) { showErr(cKey, '請先點選左邊的項目再配對！'); return; }
+      if (state.matchSelLeft.split(':')[1] === pid) {
+        if (!state.matchedPairs[cKey]) state.matchedPairs[cKey] = {};
+        state.matchedPairs[cKey][pid] = true; state.matchSelLeft = null; playTone('ok');
+        const [sid, qid] = cKey.split('-').map(Number), ch = STAGES.find(s => s.id === sid).challenges[qid];
+        if (Object.keys(state.matchedPairs[cKey]).length === ch.pairs.length) markSolved(cKey); else { saveState(); renderAll(); }
+      } else { state.matchSelLeft = null; showErr(cKey, '配對不對喔，再想一下課本內容！'); }
+    }
+
+    function renderSequence(cKey, ch, solved) {
+      const cur = solved ? ch.steps : (state.seqOrder[cKey] || []), shuffled = [...ch.steps].sort((a, b) => a.length - b.length);
+      let html = `<div class="seq-slots">${ch.steps.map((_, i) => `<div class="seq-slot ${cur[i] ? 'filled' : ''}" onclick="removeSeq('${cKey}',${i},${solved})"><small style="color:#64748B;">第 ${i+1} 步</small><strong>${cur[i] || '（點下方填入）'}</strong></div>`).join('')}</div>`;
+      if (!solved) html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">${shuffled.filter(s => !cur.includes(s)).map(s => `<span class="chip" onclick="addSeq('${cKey}','${s.replace(/'/g,"\\'")}')">${s}</span>`).join('')}</div><button class="btn btn-accent" onclick="checkSeq('${cKey}')">✅ 檢查順序</button>`;
+      return html;
+    }
+    function addSeq(cKey, txt) { if (!state.seqOrder[cKey]) state.seqOrder[cKey] = []; state.seqOrder[cKey].push(txt); playTone('click'); saveState(); renderAll(); }
+    function removeSeq(cKey, idx, solved) { if (solved || !state.seqOrder[cKey]) return; state.seqOrder[cKey].splice(idx, 1); saveState(); renderAll(); }
+    function checkSeq(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number), ch = STAGES.find(s => s.id === sid).challenges[qid], cur = state.seqOrder[cKey] || [];
+      if (cur.length < ch.steps.length) { showErr(cKey, '請先把所有步驟排進去！'); return; }
+      if (ch.steps.every((s, i) => cur[i] === s)) markSolved(cKey);
+      else { state.seqOrder[cKey] = []; saveState(); renderAll(); showErr(cKey, '順序不太對喔，已重設！'); }
+    }
+
+    function renderKit(cKey, ch, solved) {
+      const picked = solved ? ch.items.filter(i => i.ok).map(i => i.id) : (state.kitPicked[cKey] || []);
+      let html = `<p style="margin:0 0 10px;font-size:0.9rem;color:#475569;">目前已挑選：<strong>${picked.length}</strong> / ${ch.targetCount} 項</p>
+        <div class="kit-grid">${ch.items.map(it => `<div class="kit-item ${picked.includes(it.id) ? (solved ? 'correct' : 'picked') : ''}" onclick="toggleKit('${cKey}','${it.id}',${solved})"><span class="kit-emoji">${it.emoji}</span><span class="kit-name">${it.name}</span></div>`).join('')}</div>`;
+      if (!solved) html += `<div style="margin-top:12px;"><button class="btn btn-accent" onclick="checkKit('${cKey}')">✅ 檢查分工安排</button></div>`;
+      return html;
+    }
+    function toggleKit(cKey, id, solved) { if (solved) return; if (!state.kitPicked[cKey]) state.kitPicked[cKey] = []; const a = state.kitPicked[cKey], i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); playTone('click'); saveState(); renderAll(); }
+    function checkKit(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number), ch = STAGES.find(s => s.id === sid).challenges[qid], picked = state.kitPicked[cKey] || [];
+      if (picked.length !== ch.targetCount) { showErr(cKey, `請剛好選出 ${ch.targetCount} 項喔！`); return; }
+      if (picked.every(id => ch.items.find(i => i.id === id)?.ok)) markSolved(cKey);
+      else showErr(cKey, '裡面有不太合適的強迫分工喔，再檢查看看！');
+    }
+
+    function renderMulti(cKey, ch, solved) {
+      const picked = solved ? ch.options.map((o, i) => o.ok ? i : -1).filter(i => i >= 0) : (state.multiPicked[cKey] || []);
+      let html = `<div class="opt-list">${ch.options.map((o, i) => `<button class="opt-btn ${picked.includes(i) ? (solved ? 'correct' : 'selected') : ''}" ${solved ? 'disabled' : ''} onclick="toggleMulti('${cKey}',${i})"><span>${picked.includes(i) ? '☑️' : '⬜'}</span><span>${o.text}</span></button>`).join('')}</div>`;
+      if (!solved) html += `<div style="margin-top:12px;"><button class="btn btn-accent" onclick="checkMulti('${cKey}')">✅ 送出複選答案</button></div>`;
+      return html;
+    }
+    function toggleMulti(cKey, i) { if (!state.multiPicked[cKey]) state.multiPicked[cKey] = []; const a = state.multiPicked[cKey], idx = a.indexOf(i); if (idx >= 0) a.splice(idx, 1); else a.push(i); playTone('click'); saveState(); renderAll(); }
+    function checkMulti(cKey) {
+      const [sid, qid] = cKey.split('-').map(Number), ch = STAGES.find(s => s.id === sid).challenges[qid], picked = state.multiPicked[cKey] || [];
+      const corr = ch.options.map((o, i) => o.ok ? i : -1).filter(i => i >= 0);
+      if (picked.length === corr.length && corr.every(i => picked.includes(i))) markSolved(cKey);
+      else showErr(cKey, '答案還不完全正確喔，再核對一下！');
+    }
+
+    function renderSingle(cKey, ch, solved) {
+      const picked = state.singlePicked[cKey];
+      return `<div class="opt-list">${ch.options.map((o, i) => {
+        let cls = solved && o.ok ? 'correct' : (picked === i && !o.ok ? 'wrong' : '');
+        return `<button class="opt-btn ${cls}" ${solved ? 'disabled' : ''} onclick="pickSingle('${cKey}',${i})"><span>${String.fromCharCode(65 + i)}.</span><span>${o.text}</span></button>`;
+      }).join('')}</div>`;
+    }
+    function pickSingle(cKey, i) {
+      const [sid, qid] = cKey.split('-').map(Number), ch = STAGES.find(s => s.id === sid).challenges[qid];
+      state.singlePicked[cKey] = i;
+      if (ch.options[i].ok) markSolved(cKey); else { saveState(); renderAll(); showErr(cKey, '這個選擇不太妥當喔，再想想課本內容！'); }
+    }
+
+    function goNextStage() { if (state.currentStage < STAGES.length) { state.currentStage++; state.phase = 'read'; saveState(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    function renderCertificate() {
+      const m = Math.floor(state.seconds / 60), s = state.seconds % 60;
+      return `<div class="cert-card"><div style="font-size:3rem;">🌱🏆✨</div><h2 class="cert-title">恭喜完成《悅己納人》全關卡！</h2>
+        <p>你已經學會欣賞自己與他人的獨特特質，並能用同理心包容差異！</p>
+        <div class="no-print"><label for="stu-name">輸入你的姓名印上證書：</label><br/>
+        <input id="stu-name" class="name-input" placeholder="例如：五年甲班 王小明" value="${state.studentName}" oninput="state.studentName=this.value;saveState();document.getElementById('cert-name-show').textContent=this.value||'悅己納人小天使';" /></div>
+        <p style="font-size:1.2rem;margin:12px 0;">頒發給：<strong id="cert-name-show" style="color:#047857;font-size:1.35rem;">${state.studentName || '悅己納人小天使'}</strong></p>
+        <p style="color:#475569;">總積分：<strong>${state.score} 分</strong> ｜ 學習時間：<strong>${m} 分 ${s} 秒</strong></p>
+        <div class="no-print" style="margin-top:16px;"><button class="btn btn-primary" onclick="window.print()">🖨️ 列印／存成 PDF 證書</button></div></div>`;
+    }
+
+    loadState(); renderAll();
+  </script>
+</body>
+</html>
